@@ -3,78 +3,296 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tagify â€” Scan. Connect. Protect.</title>
-    <link rel="stylesheet" href="/css/modern.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>Tagify — Next-Gen QR Emergency Safety & Asset Protection</title>
+    <meta name="description" content="Tagify provides instant emergency contact access through smart QR stickers. No app download needed, AES-256 encrypted, and 100% private.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap');
+        :root {
+            --bg-void: #030611;
+            --bg-surface: #090e1f;
+            --bg-card: #0d1527;
+            --bg-card-hover: #131f38;
+            --primary: #3b82f6;
+            --primary-glow: rgba(59, 130, 246, 0.45);
+            --indigo: #6366f1;
+            --indigo-glow: rgba(99, 102, 241, 0.4);
+            --cyan: #06b6d4;
+            --emerald: #10b981;
+            --border-dim: rgba(255, 255, 255, 0.1);
+            --border-glow: rgba(99, 102, 241, 0.4);
+            --text-main: #ffffff;
+            --text-muted: #94a3b8;
+            --text-dim: #64748b;
+            --font-head: 'Outfit', sans-serif;
+            --font-body: 'Plus Jakarta Sans', sans-serif;
+        }
 
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            -webkit-text-size-adjust: 100%;
+            background-color: var(--bg-void);
         }
 
         body {
-            background: #000;
-            color: #f8fafc;
-            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-void);
+            color: var(--text-main);
+            font-family: var(--font-body);
             overflow-x: hidden;
+            line-height: 1.6;
+            min-height: 100vh;
+            position: relative;
         }
 
-        /* â”€â”€ NAVBAR â”€â”€ */
-        nav {
+        /* Ensure all core sections are strictly visible and never transparent */
+        .helmet-card,
+        .narrative-card,
+        .stat-card,
+        .use-card,
+        .feat-pillar-card,
+        .faq-item {
+            opacity: 1 !important;
+            visibility: visible !important;
+            display: block;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: var(--font-head);
+            letter-spacing: -0.025em;
+            color: #ffffff;
+        }
+
+        /* Ambient background glow mesh */
+        .ambient-mesh {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .ambient-mesh::before {
+            content: '';
+            position: absolute;
+            top: -10%;
+            left: 10%;
+            width: 70vw;
+            height: 50vh;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.12) 0%, transparent 70%);
+            filter: blur(90px);
+        }
+
+        .ambient-mesh::after {
+            content: '';
+            position: absolute;
+            top: 45%;
+            right: -10%;
+            width: 60vw;
+            height: 60vh;
+            background: radial-gradient(circle, rgba(6, 182, 212, 0.08) 0%, transparent 70%);
+            filter: blur(100px);
+        }
+
+        /* ── NAVBAR ── */
+        header {
             position: fixed;
             top: 0;
             left: 0;
             right: 0;
             z-index: 1000;
-            padding: 1.2rem 3rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: rgba(0, 0, 0, 0.3);
+            background: rgba(3, 6, 17, 0.88);
             backdrop-filter: blur(20px);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-dim);
+            transition: all 0.3s ease;
         }
 
-        .nav-logo {
-            font-size: 1.6rem;
-            font-weight: 800;
-            letter-spacing: -0.03em;
-            background: linear-gradient(135deg, #fff 0%, #3b82f6 100%);
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
+        .nav-container {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 0.85rem 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
         }
 
-        .nav-btn {
-            background: linear-gradient(90deg, #6366f1, #3b82f6);
-            color: white;
-            padding: 0.6rem 1.8rem;
-            border-radius: 100px;
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
             text-decoration: none;
+        }
+
+        .brand-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #3b82f6, #6366f1);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            box-shadow: 0 0 20px var(--primary-glow);
+            flex-shrink: 0;
+        }
+
+        .brand-text {
+            font-size: 1.35rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: #fff;
+            font-family: var(--font-head);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .brand-text span {
+            color: var(--primary);
+        }
+
+        .brand-badge {
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 2px 7px;
+            border-radius: 6px;
+            background: rgba(59, 130, 246, 0.15);
+            color: #93c5fd;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            letter-spacing: 0.05em;
+            margin-left: 4px;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-link {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.92rem;
+            font-weight: 500;
+            transition: color 0.2s ease;
+            position: relative;
+            padding: 0.25rem 0;
+        }
+
+        .nav-link:hover {
+            color: #fff;
+        }
+
+        .nav-cta-wrap {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+        }
+
+        .btn-nav {
+            background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);
+            color: #fff;
+            text-decoration: none;
+            padding: 0.58rem 1.3rem;
+            border-radius: 100px;
+            font-size: 0.88rem;
             font-weight: 600;
-            font-size: 0.9rem;
-            transition: all 0.3s;
-            box-shadow: 0 0 20px rgba(59, 130, 246, 0.4);
+            font-family: var(--font-head);
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            box-shadow: 0 0 24px rgba(59, 130, 246, 0.35);
+            transition: transform 0.2s ease;
+            white-space: nowrap;
         }
 
-        .nav-btn:hover {
-            transform: scale(1.05);
-            box-shadow: 0 0 35px rgba(59, 130, 246, 0.6);
+        .btn-nav:hover {
+            transform: translateY(-1px);
         }
 
-        /* â”€â”€ HERO â”€â”€ */
+        /* Hamburger button for mobile */
+        .mobile-toggle {
+            display: none;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--border-dim);
+            color: #fff;
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            transition: background 0.2s;
+        }
+
+        .mobile-menu {
+            display: none;
+            position: fixed;
+            top: 64px;
+            left: 0;
+            right: 0;
+            background: rgba(6, 10, 24, 0.98);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border-bottom: 1px solid var(--border-dim);
+            padding: 1.5rem;
+            flex-direction: column;
+            gap: 1rem;
+            z-index: 999;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8);
+        }
+
+        .mobile-menu.active {
+            display: flex;
+        }
+
+        .mobile-menu a {
+            color: #e2e8f0;
+            text-decoration: none;
+            font-size: 1.05rem;
+            font-weight: 600;
+            padding: 0.75rem 0.6rem;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .mobile-menu .btn-nav {
+            margin-top: 0.5rem;
+            width: 100%;
+            justify-content: center;
+            padding: 0.9rem;
+            font-size: 1rem;
+        }
+
+        /* ── HERO SECTION ── */
         #hero {
             position: relative;
             width: 100%;
-            height: 100vh;
+            min-height: 92vh;
+            min-height: 92dvh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             overflow: hidden;
-            background: radial-gradient(circle at 70% 30%, rgba(99, 102, 241, 0.05) 0%, #020205 70%);
+            padding-top: 75px;
+            background: radial-gradient(circle at 60% 20%, rgba(99, 102, 241, 0.12) 0%, rgba(3, 6, 17, 0.98) 75%);
         }
 
         #three-canvas {
@@ -83,63 +301,74 @@
             left: 0;
             width: 100%;
             height: 100%;
+            pointer-events: none;
+            z-index: 1;
         }
 
         .hero-overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
+            position: relative;
+            z-index: 10;
             width: 100%;
-            height: 100%;
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 2.5rem 1.25rem 4rem;
             display: flex;
             flex-direction: column;
-            justify-content: center;
             align-items: flex-start;
-            padding: 0 8%;
-            pointer-events: none;
-            z-index: 10;
         }
 
-        .hero-badge {
+        .hero-badge-wrap {
             display: inline-flex;
             align-items: center;
-            gap: 0.5rem;
-            background: rgba(59, 130, 246, 0.15);
-            border: 1px solid rgba(59, 130, 246, 0.4);
-            padding: 0.4rem 1rem;
+            gap: 8px;
+            background: rgba(59, 130, 246, 0.12);
+            border: 1px solid rgba(59, 130, 246, 0.35);
             border-radius: 100px;
-            font-size: 0.8rem;
-            font-weight: 600;
-            color: #93c5fd;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            margin-bottom: 1.5rem;
-            backdrop-filter: blur(10px);
+            padding: 6px 14px 6px 10px;
+            margin-bottom: 1.25rem;
+            backdrop-filter: blur(12px);
         }
 
-        .hero-badge::before {
-            content: 'â—';
-            color: #3b82f6;
-            font-size: 0.6rem;
+        .badge-pulse {
+            width: 8px;
+            height: 8px;
+            background: #10b981;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #10b981;
+            animation: pulse-dot 1.5s infinite;
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.85); }
+        }
+
+        .badge-text {
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #93c5fd;
         }
 
         .hero-title {
-            font-size: clamp(3rem, 6vw, 5.5rem);
-            font-weight: 800;
+            font-size: clamp(2.3rem, 7vw, 5.2rem);
+            font-weight: 900;
             line-height: 1.05;
             letter-spacing: -0.04em;
-            margin-bottom: 1.5rem;
-            max-width: 650px;
+            margin-bottom: 1.25rem;
+            max-width: 800px;
+            color: #ffffff;
         }
 
         .hero-title .line1 {
-            color: #ffffff;
             display: block;
+            color: #ffffff;
         }
 
         .hero-title .line2 {
-            display: block;
-            background: linear-gradient(90deg, #6366f1, #3b82f6, #06b6d4);
+            display: inline-block;
+            background: linear-gradient(90deg, #60a5fa 0%, #818cf8 40%, #06b6d4 100%);
             -webkit-background-clip: text;
             background-clip: text;
             -webkit-text-fill-color: transparent;
@@ -147,339 +376,380 @@
         }
 
         .hero-sub {
-            font-size: 1.15rem;
-            color: rgba(255, 255, 255, 0.55);
-            font-weight: 300;
-            margin-bottom: 2.5rem;
-            max-width: 450px;
-            line-height: 1.7;
+            font-size: clamp(0.98rem, 2.5vw, 1.2rem);
+            color: var(--text-muted);
+            font-weight: 400;
+            margin-bottom: 2rem;
+            max-width: 580px;
+            line-height: 1.65;
+        }
+
+        .hero-sub strong {
+            color: #f1f5f9;
+            font-weight: 600;
         }
 
         .hero-actions {
             display: flex;
+            align-items: center;
             gap: 1rem;
-            pointer-events: all;
+            flex-wrap: wrap;
+            width: 100%;
+            max-width: 600px;
         }
 
         .btn-primary-hero {
-            background: linear-gradient(90deg, #3b82f6, #6366f1);
-            color: white;
-            padding: 0.9rem 2.5rem;
+            background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);
+            color: #ffffff;
+            padding: 0.95rem 2rem;
             border-radius: 100px;
             text-decoration: none;
             font-weight: 700;
             font-size: 1rem;
-            transition: all 0.3s;
-            box-shadow: 0 0 30px rgba(59, 130, 246, 0.5);
-        }
-
-        .btn-primary-hero:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 0 50px rgba(59, 130, 246, 0.7);
+            font-family: var(--font-head);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 0 35px rgba(59, 130, 246, 0.45);
+            transition: all 0.25s ease;
         }
 
         .btn-ghost-hero {
-            background: rgba(255, 255, 255, 0.06);
+            background: rgba(255, 255, 255, 0.05);
             border: 1px solid rgba(255, 255, 255, 0.15);
-            color: white;
-            padding: 0.9rem 2.5rem;
+            color: #f1f5f9;
+            padding: 0.95rem 1.8rem;
             border-radius: 100px;
             text-decoration: none;
             font-weight: 600;
             font-size: 1rem;
-            transition: all 0.3s;
-            backdrop-filter: blur(10px);
-        }
-
-        .btn-ghost-hero:hover {
-            background: rgba(255, 255, 255, 0.12);
-        }
-
-        /* Scroll indicator */
-        .scroll-hint {
-            position: absolute;
-            bottom: 2rem;
-            left: 50%;
-            transform: translateX(-50%);
-            display: flex;
-            flex-direction: column;
+            font-family: var(--font-head);
+            display: inline-flex;
             align-items: center;
-            gap: 0.5rem;
-            color: rgba(255, 255, 255, 0.3);
-            font-size: 0.75rem;
-            letter-spacing: 0.1em;
-            z-index: 10;
-            animation: bounce 2s infinite;
+            justify-content: center;
+            gap: 8px;
+            backdrop-filter: blur(12px);
+            transition: all 0.25s ease;
         }
 
-        .scroll-hint svg {
-            opacity: 0.4;
+        .hero-trust-bar {
+            margin-top: 2.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            width: 100%;
+            max-width: 720px;
         }
 
-        @keyframes bounce {
-
-            0%,
-            100% {
-                transform: translateX(-50%) translateY(0);
-            }
-
-            50% {
-                transform: translateX(-50%) translateY(8px);
-            }
+        .trust-pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            color: #cbd5e1;
+            font-weight: 500;
         }
 
-        /* â”€â”€ RIDER SECTION â”€â”€ */
-        #rider-experience {
-            background: linear-gradient(180deg, #000 0%, #0f172a 50%, #000 100%);
-            padding: 3rem 0;
+        .trust-pill svg {
+            color: #10b981;
+            flex-shrink: 0;
+        }
+
+        /* ── SECTION COMMON ── */
+        .section-wrap {
             position: relative;
-            overflow: hidden;
+            z-index: 10;
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 5rem 1.25rem;
         }
 
-        #rider-experience::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 600px;
-            height: 2px;
-            background: linear-gradient(90deg, transparent, #3b82f6, transparent);
-        }
-
-        .section-label {
+        .section-header {
             text-align: center;
-            font-size: 0.8rem;
-            font-weight: 600;
-            letter-spacing: 0.15em;
-            text-transform: uppercase;
-            color: #3b82f6;
+            max-width: 720px;
+            margin: 0 auto 3rem;
+        }
+
+        .pill-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(99, 102, 241, 0.12);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 100px;
+            padding: 5px 14px;
             margin-bottom: 1rem;
         }
 
+        .pill-dot {
+            width: 6px;
+            height: 6px;
+            background: #818cf8;
+            border-radius: 50%;
+        }
+
+        .pill-text {
+            font-size: 0.73rem;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: #a5b4fc;
+        }
+
         .section-title {
-            text-align: center;
-            font-size: 2.5rem;
+            font-size: clamp(1.9rem, 5.5vw, 3.2rem);
             font-weight: 800;
-            margin-bottom: 0.8rem;
+            color: #ffffff;
+            margin-bottom: 0.85rem;
+            line-height: 1.15;
             letter-spacing: -0.03em;
-            color: #ffffff !important;
-            -webkit-text-fill-color: #ffffff !important;
         }
 
         .section-sub {
-            text-align: center;
-            color: rgba(255, 255, 255, 0.5) !important;
-            font-size: 0.95rem;
-            margin-bottom: 2rem;
+            color: var(--text-muted);
+            font-size: clamp(0.95rem, 2.5vw, 1.15rem);
+            line-height: 1.6;
+            font-weight: 400;
         }
 
-        .rider-demo-container {
-            max-width: 900px;
-            margin: 0 auto;
-            padding: 0 2rem;
+        /* ── PROTOCOL EXPERIENCE & DEMO ── */
+        #protocol-experience {
+            background: linear-gradient(180deg, #030611 0%, #080e22 50%, #030611 100%);
+            border-top: 1px solid var(--border-dim);
+            border-bottom: 1px solid var(--border-dim);
+            position: relative;
+        }
+
+        .protocol-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 2rem;
-            align-items: center;
+            grid-template-columns: 1fr 1.15fr;
+            gap: 3.5rem;
+            align-items: flex-start;
         }
 
-        /* Helmet card */
+        .demo-sticky {
+            position: sticky;
+            top: 95px;
+        }
+
+        .demo-info-header {
+            margin-bottom: 1.25rem;
+        }
+
+        .demo-info-header h3 {
+            color: #ffffff;
+            font-size: 1.45rem;
+            font-weight: 700;
+            margin-bottom: 0.4rem;
+        }
+
+        .demo-info-header p {
+            color: var(--text-muted);
+            font-size: 0.92rem;
+            line-height: 1.6;
+        }
+
+        /* HELMET CARD (INTERACTIVE DEMO) */
         .helmet-card {
             position: relative;
+            background: #0d1527;
+            border: 1px solid rgba(99, 102, 241, 0.35);
+            border-radius: 26px;
+            overflow: hidden;
             cursor: pointer;
+            box-shadow: 0 15px 45px rgba(0, 0, 0, 0.6), 0 0 40px rgba(99, 102, 241, 0.15);
+            transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .helmet-card:hover, .helmet-card:active {
+            transform: translateY(-3px);
+            border-color: rgba(99, 102, 241, 0.65);
+            box-shadow: 0 20px 50px rgba(59, 130, 246, 0.25);
         }
 
         .helmet-img-wrap {
             position: relative;
-            border-radius: 24px;
-            overflow: visible;
-            background: linear-gradient(135deg, rgba(59, 130, 246, 0.08), rgba(99, 102, 241, 0.05));
-            border: 1px solid rgba(59, 130, 246, 0.2);
-            padding: 2rem;
-            backdrop-filter: blur(10px);
-            transition: transform 0.4s, box-shadow 0.4s;
-        }
-
-        .helmet-card:hover .helmet-img-wrap {
-            transform: translateY(-8px) rotateY(5deg);
-            box-shadow: 0 30px 80px rgba(59, 130, 246, 0.25);
+            padding: 1rem;
+            background: #090e1e;
         }
 
         .helmet-img-wrap img {
             width: 100%;
-            border-radius: 16px;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 18px;
             display: block;
-            filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.8));
+            filter: brightness(0.9) contrast(1.05);
+            background: #111827;
         }
 
-        /* QR Sticker on helmet */
+        /* QR Sticker on Helmet */
         .qr-sticker-wrap {
             position: absolute;
-            bottom: 28%;
-            right: 18%;
+            bottom: 2.2rem;
+            right: 2.2rem;
             z-index: 20;
         }
 
         .qr-sticker-inner {
-            width: 72px;
-            height: 72px;
-            background: white;
-            border-radius: 10px;
-            padding: 5px;
-            box-shadow:
-                0 0 0 2px rgba(59, 130, 246, 0.8),
-                0 0 20px rgba(59, 130, 246, 0.6),
-                0 0 60px rgba(59, 130, 246, 0.3);
-            animation: qrPulse 2s ease-in-out infinite;
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 7px;
+            width: 74px;
+            height: 74px;
+            box-shadow: 0 0 25px rgba(99, 102, 241, 0.8);
             position: relative;
+            animation: qrPulse 2.2s infinite ease-in-out;
         }
 
         .qr-sticker-inner img {
             width: 100%;
+            height: 100%;
             display: block;
             border-radius: 6px;
-        }
-
-        @keyframes qrPulse {
-
-            0%,
-            100% {
-                box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.8), 0 0 20px rgba(59, 130, 246, 0.6), 0 0 60px rgba(59, 130, 246, 0.3);
-            }
-
-            50% {
-                box-shadow: 0 0 0 3px rgba(99, 102, 241, 1), 0 0 35px rgba(99, 102, 241, 0.8), 0 0 80px rgba(59, 130, 246, 0.5);
-            }
+            object-fit: contain;
         }
 
         .qr-ring {
             position: absolute;
-            top: -14px;
-            left: -14px;
-            right: -14px;
-            bottom: -14px;
-            border: 2px solid rgba(59, 130, 246, 0.5);
+            inset: -9px;
+            border: 2px solid rgba(99, 102, 241, 0.7);
             border-radius: 16px;
-            animation: ringPulse 2s ease-in-out infinite;
+            animation: ringPulse 2.2s infinite ease-in-out;
+            pointer-events: none;
+        }
+
+        @keyframes qrPulse {
+            0%, 100% { box-shadow: 0 0 15px rgba(99, 102, 241, 0.5); }
+            50% { box-shadow: 0 0 35px rgba(99, 102, 241, 0.95), 0 0 60px rgba(59, 130, 246, 0.5); }
         }
 
         @keyframes ringPulse {
-
-            0%,
-            100% {
-                transform: scale(1);
-                opacity: 0.6;
-            }
-
-            50% {
-                transform: scale(1.1);
-                opacity: 0;
-            }
+            0%, 100% { transform: scale(1); opacity: 0.7; }
+            50% { transform: scale(1.15); opacity: 0; }
         }
 
-        .qr-label {
-            position: absolute;
-            bottom: -28px;
-            left: 50%;
-            transform: translateX(-50%);
-            font-size: 0.65rem;
-            font-weight: 700;
-            letter-spacing: 0.1em;
-            color: #3b82f6;
-            white-space: nowrap;
-            text-transform: uppercase;
-        }
-
-        .tap-hint {
-            text-align: center;
-            margin-top: 1.5rem;
-            color: rgba(255, 255, 255, 0.3);
-            font-size: 0.85rem;
+        .demo-bar-status {
+            padding: 1rem 1.25rem;
+            background: rgba(255, 255, 255, 0.03);
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
             display: flex;
             align-items: center;
-            justify-content: center;
-            gap: 0.5rem;
+            justify-content: space-between;
         }
 
-        .tap-hint span {
-            animation: tapBounce 1.5s infinite;
-            display: inline-block;
+        .demo-status-text {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: #f1f5f9;
         }
 
-        @keyframes tapBounce {
-
-            0%,
-            100% {
-                transform: translateY(0)
-            }
-
-            50% {
-                transform: translateY(-4px)
-            }
+        .demo-hint-tag {
+            font-size: 0.75rem;
+            color: #93c5fd;
+            background: rgba(59, 130, 246, 0.18);
+            border: 1px solid rgba(59, 130, 246, 0.35);
+            padding: 4px 10px;
+            border-radius: 100px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 5px;
         }
 
-        /* Right side: steps */
-        .demo-steps {
+        /* Narrative Steps Column */
+        .narrative-col {
             display: flex;
             flex-direction: column;
             gap: 1.5rem;
         }
 
-        .demo-step {
-            display: flex;
-            gap: 1rem;
-            align-items: flex-start;
-            padding: 1.2rem;
-            border-radius: 16px;
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.06);
-            transition: all 0.3s;
+        .narrative-card {
+            background: #0d1527;
+            border: 1px solid var(--border-dim);
+            border-radius: 20px;
+            padding: 1.75rem;
+            transition: all 0.25s ease;
+            position: relative;
+            overflow: hidden;
         }
 
-        .demo-step.active,
-        .demo-step:hover {
-            background: rgba(59, 130, 246, 0.08);
-            border-color: rgba(59, 130, 246, 0.3);
+        .narrative-card:hover {
+            border-color: rgba(99, 102, 241, 0.45);
+            background: #111a33;
         }
 
-        .step-icon {
-            width: 44px;
-            height: 44px;
-            border-radius: 12px;
-            background: linear-gradient(135deg, #3b82f6, #6366f1);
+        .narrative-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, #3b82f6, #6366f1);
+        }
+
+        .step-header-row {
             display: flex;
             align-items: center;
-            justify-content: center;
-            font-size: 1.3rem;
-            flex-shrink: 0;
+            justify-content: space-between;
+            margin-bottom: 0.6rem;
         }
 
-        .step-text h4 {
-            font-size: 0.95rem;
+        .step-num {
+            font-family: var(--font-head);
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--primary);
+            background: rgba(59, 130, 246, 0.15);
+            padding: 4px 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .step-tag {
+            font-size: 0.72rem;
             font-weight: 700;
-            margin-bottom: 0.2rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #a5b4fc;
         }
 
-        .step-text p {
-            font-size: 0.82rem;
-            color: rgba(255, 255, 255, 0.45);
-            line-height: 1.5;
+        .narrative-card h3 {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 0.5rem;
         }
 
-        /* Scan animation overlay */
-        /* â”€â”€ SCAN MODAL (minimalist) â”€â”€ */
+        .narrative-card p {
+            font-size: 0.94rem;
+            color: #cbd5e1;
+            line-height: 1.65;
+        }
+
+        /* ── SCAN MODAL (UNCHANGED DEMO BEHAVIOR) ── */
         .scan-overlay {
             position: fixed;
             inset: 0;
             z-index: 9999;
-            background: rgba(0, 0, 0, 0.85);
+            background: rgba(0, 0, 0, 0.88);
             display: flex;
             align-items: center;
             justify-content: center;
             opacity: 0;
             pointer-events: none;
-            transition: opacity 0.35s;
+            transition: opacity 0.35s ease;
+            padding: 1.25rem;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
         }
 
         .scan-overlay.active {
@@ -487,237 +757,815 @@
             pointer-events: all;
         }
 
-        /* The card â€” just wide enough to hold the phone */
         .scan-modal {
-            background: rgba(10, 15, 30, 0.98);
-            border: 1px solid rgba(59, 130, 246, 0.3);
-            border-radius: 28px;
-            padding: 2rem 1.8rem 1.5rem;
-            width: 260px;
+            background: #090e1f;
+            border: 1px solid rgba(59, 130, 246, 0.4);
+            border-radius: 30px;
+            padding: 2.2rem 1.6rem 1.5rem;
+            width: 100%;
+            max-width: 320px;
             text-align: center;
-            backdrop-filter: blur(20px);
-            box-shadow: 0 0 60px rgba(59, 130, 246, 0.2);
-        }
-
-        /* Phone shell */
-        .scan-phone {
-            width: 180px;
-            background: #0d1117;
-            border-radius: 28px;
-            border: 2.5px solid #1e2d45;
-            margin: 0 auto;
-            overflow: hidden;
-            box-shadow: 0 0 30px rgba(59, 130, 246, 0.25), inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+            box-shadow: 0 20px 70px rgba(0, 0, 0, 0.8), 0 0 60px rgba(59, 130, 246, 0.25);
             position: relative;
         }
 
-        /* Notch */
-        .scan-phone-notch {
-            width: 60px;
-            height: 10px;
+        .close-scan {
+            position: absolute;
+            top: 14px;
+            right: 16px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #cbd5e1;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            line-height: 1;
+        }
+
+        .close-scan:hover {
+            background: rgba(239, 68, 68, 0.25);
+            color: #f87171;
+            border-color: rgba(239, 68, 68, 0.5);
+        }
+
+        .scan-phone {
+            width: 100%;
+            max-width: 220px;
             background: #0d1117;
-            border-radius: 0 0 10px 10px;
+            border-radius: 28px;
+            border: 2.5px solid #1e2d45;
+            margin: 0.5rem auto 1rem;
+            overflow: hidden;
+            box-shadow: 0 0 35px rgba(59, 130, 246, 0.25);
+            position: relative;
+        }
+
+        .scan-phone-notch {
+            width: 65px;
+            height: 12px;
+            background: #0d1117;
+            border-radius: 0 0 12px 12px;
             margin: 0 auto;
             position: relative;
             z-index: 2;
             border-bottom: 1.5px solid #1e2d45;
         }
 
-        /* Screen area */
         .scan-phone-screen {
-            padding: 0.6rem 0.7rem 0.8rem;
+            padding: 0.8rem 0.8rem 1rem;
             background: #060d18;
+            min-height: 280px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
         }
 
-        /* Top bar inside screen */
-        .scan-screen-header {
+        /* ── STATS STRIP ── */
+        .stats-section {
+            background: #060917;
+            border-top: 1px solid var(--border-dim);
+            border-bottom: 1px solid var(--border-dim);
+            padding: 3rem 1.25rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        .stats-grid {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.2rem;
+        }
+
+        .stat-card {
+            background: #0d1527;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 18px;
+            padding: 1.5rem 1rem;
+            text-align: center;
+            transition: transform 0.25s;
+        }
+
+        .stat-val {
+            font-size: clamp(2rem, 3.5vw, 2.6rem);
+            font-weight: 800;
+            line-height: 1;
+            margin-bottom: 0.4rem;
+            font-family: var(--font-head);
+            letter-spacing: -0.03em;
+        }
+
+        .stat-val.c-indigo { color: #818cf8; }
+        .stat-val.c-blue { color: #60a5fa; }
+        .stat-val.c-cyan { color: #22d3ee; }
+        .stat-val.c-emerald { color: #34d399; }
+
+        .stat-label {
+            font-size: 0.84rem;
+            color: #cbd5e1;
+            font-weight: 500;
+        }
+
+        /* ── USE CASES (TAG ANYTHING. PROTECT EVERYTHING.) ── */
+        .use-cases-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.8rem;
+        }
+
+        .use-card {
+            position: relative;
+            border-radius: 24px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: #0d1527;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .use-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(99, 102, 241, 0.45);
+        }
+
+        .use-card-img-wrap {
+            height: 220px;
+            overflow: hidden;
+            position: relative;
+            background: #111827;
+        }
+
+        .use-card-img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: brightness(0.8) contrast(1.05);
+            transition: transform 0.5s ease;
+        }
+
+        .use-card:hover .use-card-img-wrap img {
+            transform: scale(1.05);
+        }
+
+        .use-card-qr-badge {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            background: #ffffff;
+            border-radius: 10px;
+            padding: 5px;
+            width: 50px;
+            height: 50px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
+            z-index: 2;
+        }
+
+        .use-card-qr-badge img {
+            width: 100%;
+            height: 100%;
+            display: block;
+            border-radius: 6px;
+        }
+
+        .use-card-body {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+            background: #0d1527;
+        }
+
+        .use-card-header {
             display: flex;
             align-items: center;
-            gap: 0.4rem;
+            gap: 10px;
             margin-bottom: 0.6rem;
-            padding-bottom: 0.5rem;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
         }
 
-        .scan-screen-dot {
+        .use-card-icon {
+            font-size: 1.4rem;
+        }
+
+        .use-card-title {
+            color: #ffffff;
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .use-card-desc {
+            color: #cbd5e1;
+            font-size: 0.92rem;
+            line-height: 1.6;
+            margin-bottom: 1.25rem;
+            flex-grow: 1;
+        }
+
+        .use-card-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            padding: 5px 12px;
+            border-radius: 8px;
+            width: fit-content;
+        }
+
+        .use-tag-blue {
+            color: #93c5fd;
+            background: rgba(59, 130, 246, 0.15);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .use-tag-indigo {
+            color: #c4b5fd;
+            background: rgba(99, 102, 241, 0.15);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+        }
+
+        .use-tag-emerald {
+            color: #6ee7b7;
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        /* ── ARCHITECTURE / FEATURES PILLARS ── */
+        .features-grid-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.8rem;
+        }
+
+        .feat-pillar-card {
+            background: #0d1527;
+            border: 1px solid var(--border-dim);
+            border-radius: 22px;
+            padding: 2rem 1.7rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            transition: transform 0.3s ease;
+        }
+
+        .feat-pillar-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(99, 102, 241, 0.4);
+        }
+
+        .feat-top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .feat-icon-bubble {
+            width: 50px;
+            height: 50px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border-dim);
+        }
+
+        .feat-step-chip {
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: var(--primary);
+            font-family: var(--font-head);
+            padding: 4px 10px;
+            border-radius: 100px;
+            background: rgba(59, 130, 246, 0.12);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .feat-title {
+            color: #ffffff;
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .feat-desc {
+            color: #cbd5e1;
+            font-size: 0.92rem;
+            line-height: 1.65;
+            flex-grow: 1;
+        }
+
+        .feat-metric-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #e2e8f0;
+        }
+
+        .feat-metric-badge .dot {
             width: 6px;
             height: 6px;
             border-radius: 50%;
             background: #10b981;
-            box-shadow: 0 0 6px #10b981;
-            animation: pulse-dot 1.5s ease-in-out infinite;
+            box-shadow: 0 0 8px #10b981;
         }
 
-        @keyframes pulse-dot {
-
-            0%,
-            100% {
-                opacity: 1;
-            }
-
-            50% {
-                opacity: 0.4;
-            }
+        /* ── COMPARISON MATRIX ── */
+        .comparison-wrap {
+            margin-top: 4.5rem;
+            background: #0d1527;
+            border: 1px solid var(--border-dim);
+            border-radius: 24px;
+            padding: 2rem 1.5rem;
+            overflow-x: auto;
         }
 
-        .scan-screen-title {
-            font-size: 0.55rem;
-            font-weight: 700;
-            letter-spacing: 0.08em;
-            color: rgba(255, 255, 255, 0.6);
-            text-transform: uppercase;
-        }
-
-        /* Contact rows */
-        .scan-contact {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.07);
-            border-radius: 8px;
-            padding: 0.45rem 0.5rem;
-            margin-bottom: 0.35rem;
-        }
-
-        .scan-contact:last-child {
-            margin-bottom: 0;
-        }
-
-        .scan-contact-info {
+        .comp-table {
+            width: 100%;
+            min-width: 580px;
+            border-collapse: collapse;
             text-align: left;
         }
 
-        .scan-contact-name {
-            font-size: 0.55rem;
+        .comp-table th {
+            padding: 1rem;
+            font-size: 0.85rem;
             font-weight: 700;
-            color: #fff;
-            line-height: 1.2;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
         }
 
-        .scan-contact-role {
-            font-size: 0.45rem;
-            color: rgba(255, 255, 255, 0.4);
+        .comp-table th.highlight-col {
+            color: #93c5fd;
+            background: rgba(59, 130, 246, 0.1);
+            border-radius: 12px 12px 0 0;
         }
 
-        .scan-call-btn {
-            width: 22px;
-            height: 22px;
-            background: linear-gradient(135deg, #10b981, #059669);
+        .comp-table td {
+            padding: 1rem;
+            font-size: 0.9rem;
+            color: #cbd5e1;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .comp-table td.highlight-col {
+            background: rgba(59, 130, 246, 0.06);
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .check-yes {
+            color: #10b981;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .check-no {
+            color: #ef4444;
+            font-weight: 600;
+        }
+
+        /* ── FAQ ACCORDION ── */
+        .faq-wrap {
+            max-width: 820px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .faq-item {
+            background: #0d1527;
+            border: 1px solid var(--border-dim);
+            border-radius: 18px;
+            overflow: hidden;
+            transition: border-color 0.25s;
+        }
+
+        .faq-item.open {
+            border-color: rgba(99, 102, 241, 0.45);
+            background: #111a33;
+        }
+
+        .faq-question {
+            padding: 1.25rem 1.4rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            font-family: var(--font-head);
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #ffffff;
+            user-select: none;
+            gap: 1rem;
+        }
+
+        .faq-arrow {
+            width: 28px;
+            height: 28px;
             border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 0.6rem;
+            font-size: 0.85rem;
+            color: #94a3b8;
+            transition: transform 0.3s ease;
             flex-shrink: 0;
-            box-shadow: 0 0 8px rgba(16, 185, 129, 0.5);
         }
 
-        .close-scan {
-            background: transparent;
-            border: none;
-            color: rgba(255, 255, 255, 0.3);
-            font-size: 0.75rem;
-            cursor: pointer;
-            margin-top: 1rem;
-            display: block;
-            width: 100%;
-            font-family: 'Outfit', sans-serif;
-            transition: color 0.2s;
+        .faq-item.open .faq-arrow {
+            transform: rotate(180deg);
+            background: rgba(99, 102, 241, 0.25);
+            color: #fff;
         }
 
-        .close-scan:hover {
-            color: rgba(255, 255, 255, 0.6);
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.35s ease, padding 0.35s ease;
+            color: #cbd5e1;
+            font-size: 0.92rem;
+            line-height: 1.65;
+            padding: 0 1.4rem;
         }
 
-
-        /* â”€â”€ FEATURES â”€â”€ */
-        #features {
-            background: #000;
-            padding: 3rem 0;
+        .faq-item.open .faq-answer {
+            max-height: 240px;
+            padding: 0 1.4rem 1.4rem;
         }
 
-        .features-grid {
-            max-width: 1100px;
+        /* ── CALL TO ACTION SECTION ── */
+        #cta-section {
+            position: relative;
+            z-index: 10;
+            padding: 5rem 1.25rem;
+        }
+
+        .cta-card {
+            max-width: 1000px;
             margin: 0 auto;
-            padding: 0 2rem;
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 1.2rem;
+            background: linear-gradient(135deg, #101935 0%, #080d22 100%);
+            border: 1px solid rgba(99, 102, 241, 0.4);
+            border-radius: 32px;
+            padding: 3.5rem 1.8rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.6);
         }
 
-        .feat-card {
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 20px;
-            padding: 1.8rem;
-            transition: all 0.3s;
+        .cta-content {
+            position: relative;
+            z-index: 2;
+            max-width: 640px;
+            margin: 0 auto;
         }
 
-        .feat-card:hover {
-            background: rgba(59, 130, 246, 0.08);
-            border-color: rgba(59, 130, 246, 0.3);
-            transform: translateY(-4px);
+        .cta-title {
+            font-size: clamp(2rem, 5.5vw, 3.2rem);
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 1rem;
+            line-height: 1.15;
+            letter-spacing: -0.03em;
         }
 
-        .feat-icon {
-            font-size: 2.2rem;
-            margin-bottom: 0.8rem;
-            display: block;
+        .cta-sub {
+            color: #cbd5e1;
+            font-size: 1.05rem;
+            margin-bottom: 2rem;
+            line-height: 1.6;
         }
 
-        .feat-card h3 {
+        .cta-btn-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+        }
+
+        .btn-cta-primary {
+            background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);
+            color: #ffffff;
+            padding: 1rem 2.5rem;
+            border-radius: 100px;
+            text-decoration: none;
             font-size: 1.05rem;
             font-weight: 700;
-            margin-bottom: 0.5rem;
-            color: #ffffff !important;
-            -webkit-text-fill-color: #ffffff !important;
+            font-family: var(--font-head);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 0 45px rgba(99, 102, 241, 0.4);
+            transition: all 0.25s ease;
         }
 
-        .feat-card p {
-            color: rgba(255, 255, 255, 0.5) !important;
-            font-size: 0.87rem;
-            line-height: 1.65;
+        .cta-perks {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1.25rem;
+            flex-wrap: wrap;
         }
 
-        /* â”€â”€ CTA â”€â”€ */
-        #cta {
-            background: linear-gradient(180deg, #000 0%, #0a0f1e 100%);
-            padding: 4rem 2rem;
-            text-align: center;
+        .cta-perk {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.85rem;
+            color: #cbd5e1;
         }
 
-        #cta h2 {
-            font-size: 2.8rem;
+        .cta-perk span {
+            color: #10b981;
             font-weight: 800;
-            margin-bottom: 1rem;
-            letter-spacing: -0.03em;
-            color: #ffffff !important;
-            -webkit-text-fill-color: #ffffff !important;
         }
 
-        #cta p {
-            color: rgba(255, 255, 255, 0.5) !important;
-            margin-bottom: 2rem;
-            font-size: 1.05rem;
+        /* ── FOOTER ── */
+        footer {
+            background: #02040a;
+            border-top: 1px solid var(--border-dim);
+            padding: 4rem 1.25rem 2.5rem;
+            position: relative;
+            z-index: 10;
         }
 
-        /* Responsive */
-        @media (max-width: 768px) {
-            .rider-demo-container {
+        .footer-container {
+            max-width: 1240px;
+            margin: 0 auto;
+        }
+
+        .footer-top {
+            display: grid;
+            grid-template-columns: 1.6fr 1fr 1fr 1.2fr;
+            gap: 2.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .footer-brand p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            line-height: 1.7;
+            max-width: 320px;
+            margin-top: 0.8rem;
+        }
+
+        .footer-col h4 {
+            color: #ffffff;
+            font-size: 0.9rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 1.1rem;
+        }
+
+        .footer-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .footer-links a {
+            color: #cbd5e1;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.2s ease;
+        }
+
+        .footer-links a:hover {
+            color: #ffffff;
+        }
+
+        .footer-bottom {
+            padding-top: 1.8rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            padding: 4px 10px;
+            border-radius: 100px;
+            color: #34d399;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            background: #10b981;
+            border-radius: 50%;
+            box-shadow: 0 0 6px #10b981;
+        }
+
+        /* ══════════════════════════════════════════════════════════════
+           MOBILE RESPONSIVENESS OVERHAUL (PERFECT ON ALL PHONES)
+           ══════════════════════════════════════════════════════════════ */
+        @media (max-width: 1024px) {
+            .protocol-grid {
                 grid-template-columns: 1fr;
+                gap: 2.5rem;
             }
 
-            .features-grid {
+            .demo-sticky {
+                position: relative;
+                top: 0;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1rem;
+            }
+
+            .use-cases-grid {
                 grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+
+            .features-grid-cards {
+                grid-template-columns: 1fr;
+                gap: 1.25rem;
+            }
+
+            .footer-top {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 2rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links, .nav-cta-wrap .btn-nav {
+                display: none;
+            }
+
+            .mobile-toggle {
+                display: flex;
+            }
+
+            .section-wrap {
+                padding: 3.5rem 1rem;
+            }
+
+            #hero {
+                padding-top: 65px;
             }
 
             .hero-overlay {
-                padding: 0 6%;
+                padding: 2rem 1rem 3rem;
             }
 
-            nav {
-                padding: 1rem 1.5rem;
+            .hero-title {
+                font-size: 2.4rem;
+                margin-bottom: 1rem;
+            }
+
+            .hero-sub {
+                font-size: 1rem;
+                margin-bottom: 1.75rem;
+            }
+
+            .hero-actions {
+                flex-direction: column;
+                align-items: stretch;
+                width: 100%;
+                gap: 0.75rem;
+            }
+
+            .btn-primary-hero, .btn-ghost-hero {
+                width: 100%;
+                text-align: center;
+                padding: 0.9rem 1.4rem;
+                font-size: 0.98rem;
+            }
+
+            .hero-trust-bar {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.85rem;
+                margin-top: 1.75rem;
+                padding-top: 1.25rem;
+            }
+
+            .helmet-img-wrap img {
+                height: 240px;
+            }
+
+            .qr-sticker-wrap {
+                bottom: 1.6rem;
+                right: 1.6rem;
+            }
+
+            .qr-sticker-inner {
+                width: 64px;
+                height: 64px;
+                padding: 5px;
+            }
+
+            .cta-card {
+                padding: 2.5rem 1.25rem;
+                border-radius: 24px;
+            }
+
+            .cta-title {
+                font-size: 2rem;
+            }
+
+            .btn-cta-primary {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .footer-top {
+                grid-template-columns: 1fr;
+                gap: 1.8rem;
+            }
+
+            .footer-bottom {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.85rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero-title {
+                font-size: 2.1rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 0.75rem;
+            }
+
+            .stat-card {
+                padding: 1.2rem 0.75rem;
+            }
+
+            .stat-val {
+                font-size: 1.85rem;
+            }
+
+            .helmet-img-wrap {
+                padding: 0.75rem;
+            }
+
+            .helmet-img-wrap img {
+                height: 220px;
+            }
+
+            .qr-sticker-wrap {
+                bottom: 1.4rem;
+                right: 1.4rem;
+            }
+
+            .qr-sticker-inner {
+                width: 56px;
+                height: 56px;
+            }
+
+            .scan-modal {
+                padding: 2rem 1.25rem 1.4rem;
+                border-radius: 26px;
+            }
+
+            .scan-phone {
+                max-width: 195px;
             }
         }
     </style>
@@ -725,11 +1573,76 @@
 
 <body>
 
-    <!-- NAVBAR -->
-    <nav>
-        <div class="nav-logo">TAGIFY</div>
-        <a href="/generate.html" class="nav-btn">Create Tag →</a>
-    </nav>
+    <!-- Ambient Mesh Gradients -->
+    <div class="ambient-mesh"></div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!--  NAVBAR (RESPONSIVE WITH MOBILE DRAWER)     -->
+    <!-- ═══════════════════════════════════════════ -->
+    <header>
+        <div class="nav-container">
+            <a href="/" class="brand" aria-label="Tagify Home">
+                <div class="brand-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                        <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                        <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                        <path d="M14 14h3v3h-3z"></path>
+                        <path d="M20 14v6h-6"></path>
+                    </svg>
+                </div>
+                <div class="brand-text">TAGIFY<span>.</span><div class="brand-badge">PRO</div></div>
+            </a>
+
+            <!-- Desktop Links -->
+            <ul class="nav-links">
+                <li><a href="#protocol-experience" class="nav-link">How It Works</a></li>
+                <li><a href="#use-cases" class="nav-link">Use Cases</a></li>
+                <li><a href="#features" class="nav-link">Security Architecture</a></li>
+                <li><a href="#faq" class="nav-link">FAQ</a></li>
+            </ul>
+
+            <div class="nav-cta-wrap">
+                <a href="/generate.html" class="btn-nav">
+                    Create Tag
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                        <polyline points="12 5 19 12 12 19"></polyline>
+                    </svg>
+                </a>
+                <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle navigation menu">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Drawer Menu -->
+        <div class="mobile-menu" id="mobile-menu">
+            <a href="#protocol-experience" class="mobile-menu-link">
+                <span>How It Works</span>
+                <span>→</span>
+            </a>
+            <a href="#use-cases" class="mobile-menu-link">
+                <span>Use Cases</span>
+                <span>→</span>
+            </a>
+            <a href="#features" class="mobile-menu-link">
+                <span>Security Architecture</span>
+                <span>→</span>
+            </a>
+            <a href="#faq" class="mobile-menu-link">
+                <span>FAQ</span>
+                <span>→</span>
+            </a>
+            <a href="/generate.html" class="btn-nav">
+                Create Free Tag Now →
+            </a>
+        </div>
+    </header>
 
     <!-- ═══════════════════════════════════════════ -->
     <!--  HERO — Three.js Cinematic 3D Scene         -->
@@ -738,321 +1651,264 @@
         <canvas id="three-canvas"></canvas>
 
         <div class="hero-overlay">
-            <div class="hero-badge">Smart QR Safety System</div>
+            <div class="hero-badge-wrap">
+                <div class="badge-pulse"></div>
+                <span class="badge-text">Next-Gen QR Safety Protocol</span>
+            </div>
+
             <h1 class="hero-title">
                 <span class="line1">Scan. Connect.</span>
                 <span class="line2">Protect.</span>
             </h1>
-            <p class="hero-sub">
-                One QR sticker Instant emergency contact access. No app needed.
-            </p>
-            <div class="hero-actions">
-                <a href="/generate.html" class="btn-primary-hero">Create Your Tag</a>
-                <a href="#protocol-experience" class="btn-ghost-hero">See How It Works</a>
-            </div>
-        </div>
 
-        <div class="scroll-hint">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M12 5v14M5 12l7 7 7-7" />
-            </svg>
-            SCROLL
+            <p class="hero-sub">
+                One durable smart QR tag gives first responders & finders instant emergency access to your verified emergency contacts — <strong>with zero app installation and bank-grade privacy</strong>.
+            </p>
+
+            <div class="hero-actions">
+                <a href="/generate.html" class="btn-primary-hero" id="hero-create-btn">
+                    <span>Create Your Tag</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                        <polyline points="12 5 19 12 12 19"></polyline>
+                    </svg>
+                </a>
+                <a href="#protocol-experience" class="btn-ghost-hero">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polygon points="10 8 16 12 10 16 10 8"></polygon>
+                    </svg>
+                    <span>See Live Demo</span>
+                </a>
+            </div>
+
+            <!-- Trust micro indicators -->
+            <div class="hero-trust-bar">
+                <div class="trust-pill">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                    <span>Instant Camera Scan</span>
+                </div>
+                <div class="trust-pill">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                    <span>No App Download Required</span>
+                </div>
+                <div class="trust-pill">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                    <span>AES-256 Data Decoupled</span>
+                </div>
+            </div>
         </div>
     </section>
 
     <!-- ═══════════════════════════════════════════ -->
-    <!--  RIDER DEMO SECTION                         -->
+    <!--  PROTOCOL EXPERIENCE — INTERACTIVE DEMO     -->
+    <!--  (NOTE: DEMO KEPT UNCHANGED AS REQUESTED)   -->
     <!-- ═══════════════════════════════════════════ -->
-    <!-- ═══════════════════════════════════════════ -->
-    <!--  PROTOCOL EXPERIENCE — Combined Demo & Flow -->
-    <!-- ═══════════════════════════════════════════ -->
-    <section id="protocol-experience"
-        style="background:#000; padding:8rem 2rem; position:relative; overflow:hidden; border-top:1px solid rgba(255,255,255,0.05);">
+    <section id="protocol-experience">
+        <div class="section-wrap">
 
-        <!-- Subtle background depth -->
-        <div
-            style="position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); width:600px; height:600px; background:radial-gradient(circle, rgba(99,102,241,0.03) 0%, transparent 70%); pointer-events:none;">
-        </div>
-
-        <div style="max-width:1100px; margin:0 auto; position:relative; z-index:1;">
-
-            <div style="text-align:center; margin-bottom:6rem;">
-                <div
-                    style="display:inline-flex; align-items:center; gap:8px; background:rgba(99,102,241,0.1); border:1px solid rgba(99,102,241,0.2); border-radius:100px; padding:6px 16px; margin-bottom:1.5rem;">
-                    <span
-                        style="font-size:0.7rem; font-weight:800; letter-spacing:0.2em; text-transform:uppercase; color:#818cf8;">Systems
-                        Overview</span>
+            <div class="section-header">
+                <div class="pill-badge">
+                    <div class="pill-dot"></div>
+                    <span class="pill-text">Systems Architecture</span>
                 </div>
-                <h2
-                    style="font-size:clamp(2.5rem,6vw,4rem); font-weight:900; color:#fff; letter-spacing:-0.05em; margin-bottom:1.5rem; line-height:1;">
-                    The Protocol Lifecycle.</h2>
-                <p
-                    style="color:rgba(255,255,255,0.5); font-size:1.15rem; font-weight:400; max-width:600px; margin:0 auto; line-height:1.6;">
-                    An interactive look at how Tagify bridges the gap between emergency and assistance.</p>
+                <h2 class="section-title">Rider Safety Simulation</h2>
+                <p class="section-sub">
+                    Tap the helmet or QR sticker below to trigger a live emergency scan handshake. See how Tagify connects responders to your family in under 3 seconds.
+                </p>
             </div>
 
-            <div class="protocol-grid"
-                style="display:grid; grid-template-columns: 1fr 1.2fr; gap:5rem; align-items:start;">
+            <div class="protocol-grid">
 
-                <style>
-                    @media (max-width: 850px) {
-                        .protocol-grid {
-                            grid-template-columns: 1fr !important;
-                            gap: 4rem !important;
-                        }
-
-                        .demo-sticky {
-                            position: relative !important;
-                            top: 0 !important;
-                        }
-                    }
-                </style>
-
-                <!-- Left: The Interactive Demo -->
-                <div class="demo-sticky" style="position:sticky; top:120px;">
-                    <div style="text-align:left; margin-bottom:2.5rem;">
-                        <h3
-                            style="color:#fff; font-size:1.3rem; font-weight:700; margin-bottom:0.6rem; letter-spacing:-0.01em;">
-                            Rider Safety Simulation</h3>
-                        <p style="color:rgba(255,255,255,0.4); font-size:0.95rem; line-height:1.6;">Tap the helmet's QR
-                            sticker to trigger a live protocol handshake simulation.</p>
-                    </div>
-
-                    <div class="helmet-card" id="helmet-card"
-                        style="background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.06); border-radius:32px; overflow:hidden; cursor:pointer; transition:all 0.4s ease;"
-                        onmouseenter="this.style.borderColor='rgba(99,102,241,0.3)';this.style.boxShadow='0 0 50px rgba(99,102,241,0.1)'"
-                        onmouseleave="this.style.borderColor='rgba(255,255,255,0.06)';this.style.boxShadow='none'">
-
-                        <div class="helmet-img-wrap" style="position:relative; padding:1.5rem;">
+                <!-- Left: The Interactive Demo (PRESERVED) -->
+                <div class="demo-sticky">
+                    <!-- Helmet Card (Clickable Demo) -->
+                    <div class="helmet-card" id="helmet-card" role="button" tabindex="0" aria-label="Tap to simulate QR scan on helmet">
+                        <div class="helmet-img-wrap">
                             <img src="https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=700&q=90"
-                                alt="Smart Helmet"
-                                style="width:100%; height:320px; object-fit:cover; border-radius:24px; filter:brightness(0.8);">
+                                alt="Smart Helmet with Tagify QR sticker" loading="eager">
 
-                            <div class="qr-sticker-wrap" style="position:absolute; bottom:2.5rem; right:2.5rem;">
-                                <div class="qr-sticker-inner"
-                                    style="background:#fff; border-radius:12px; padding:7px; width:70px; height:70px; box-shadow:0 0 30px rgba(99,102,241,0.6); position:relative;">
+                            <!-- QR Sticker on Helmet -->
+                            <div class="qr-sticker-wrap">
+                                <div class="qr-sticker-inner">
                                     <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=TagifySecure&color=000000&bgcolor=ffffff"
-                                        alt="QR" style="width:100%; display:block; border-radius:5px;">
-                                    <div class="qr-ring"
-                                        style="position:absolute; inset:-10px; border:2px solid rgba(99,102,241,0.4); border-radius:16px; animation:ringPulse 2s infinite;">
-                                    </div>
+                                        alt="Tagify QR Code">
+                                    <div class="qr-ring"></div>
                                 </div>
                             </div>
                         </div>
 
-                        <div
-                            style="padding:1.5rem; background:rgba(255,255,255,0.02); display:flex; align-items:center; gap:12px; border-top:1px solid rgba(255,255,255,0.04);">
-                            <div
-                                style="width:8px; height:8px; background:#10b981; border-radius:50%; animation:pulse-dot 1.5s infinite;">
+                        <!-- Card Footer Status Bar -->
+                        <div class="demo-bar-status">
+                            <div class="demo-status-text">
+                                <div style="width:9px; height:9px; background:#10b981; border-radius:50%; box-shadow:0 0 10px #10b981; animation:pulse-dot 1.5s infinite;"></div>
+                                <span>System Active</span>
                             </div>
-                            <span
-                                style="font-size:0.85rem; color:rgba(255,255,255,0.4); font-weight:500; letter-spacing:0.02em;">System
-                                Ready — Tap QR to Scan</span>
+                            <div class="demo-hint-tag">
+                                <span>👉 Tap QR to Test Scan</span>
+                            </div>
                         </div>
                     </div>
                 </div>
 
                 <!-- Right: The Narrative Flow -->
-                <div class="narrative-col" style="display:flex; flex-direction:column; gap:4rem; padding-top:2rem;">
+                <div class="narrative-col">
 
                     <!-- Step 01 -->
-                    <div class="narrative-step" style="position:relative;">
-                        <div
-                            style="position:absolute; top:-1rem; left:-0.5rem; width:100px; height:100px; background:radial-gradient(circle, rgba(99,102,241,0.06) 0%, transparent 70%); pointer-events:none;">
+                    <div class="narrative-card">
+                        <div class="step-header-row">
+                            <span class="step-num">01</span>
+                            <span class="step-tag">Step One • Universal</span>
                         </div>
-                        <div style="position:relative;">
-                            <div
-                                style="font-size:4rem; font-weight:900; color:rgba(255,255,255,0.03); line-height:1; margin-bottom:1rem; font-family:system-ui;">
-                                01</div>
-                            <h3
-                                style="color:#fff; font-size:1.5rem; font-weight:700; margin-bottom:0.8rem; letter-spacing:-0.02em;">
-                                Optical Handshake</h3>
-                            <p
-                                style="color:rgba(255,255,255,0.4); font-size:1.05rem; line-height:1.7; font-weight:300;">
-                                Initiate protocol via any smartphone camera. Zero installation overhead ensures
-                                universal accessibility in critical moments.</p>
-                        </div>
+                        <h3>Optical Handshake</h3>
+                        <p>
+                            Initiate protocol via any smartphone camera. Zero installation overhead ensures universal accessibility in critical moments without friction or delays.
+                        </p>
                     </div>
 
                     <!-- Step 02 -->
-                    <div class="narrative-step" style="position:relative;">
-                        <div
-                            style="position:absolute; top:-1rem; left:-0.5rem; width:100px; height:100px; background:radial-gradient(circle, rgba(59,130,246,0.06) 0%, transparent 70%); pointer-events:none;">
+                    <div class="narrative-card">
+                        <div class="step-header-row">
+                            <span class="step-num">02</span>
+                            <span class="step-tag">Step Two • Privacy</span>
                         </div>
-                        <div style="position:relative;">
-                            <div
-                                style="font-size:4rem; font-weight:900; color:rgba(255,255,255,0.03); line-height:1; margin-bottom:1rem; font-family:system-ui;">
-                                02</div>
-                            <h3
-                                style="color:#fff; font-size:1.5rem; font-weight:700; margin-bottom:0.8rem; letter-spacing:-0.02em;">
-                                Secure Logic Bridge</h3>
-                            <p
-                                style="color:rgba(255,255,255,0.4); font-size:1.05rem; line-height:1.7; font-weight:300;">
-                                A temporary AES-256 encrypted tunnel is established. Your private data remains decoupled
-                                from the physical tag identity.</p>
-                        </div>
+                        <h3>Secure Logic Bridge</h3>
+                        <p>
+                            A temporary AES-256 encrypted tunnel is established. Your private contact records remain decoupled from the physical tag identity to eliminate scam risks.
+                        </p>
                     </div>
 
                     <!-- Step 03 -->
-                    <div class="narrative-step" style="position:relative;">
-                        <div
-                            style="position:absolute; top:-1rem; left:-0.5rem; width:100px; height:100px; background:radial-gradient(circle, rgba(239,68,68,0.06) 0%, transparent 70%); pointer-events:none;">
+                    <div class="narrative-card">
+                        <div class="step-header-row">
+                            <span class="step-num">03</span>
+                            <span class="step-tag">Step Three • Dispatch</span>
                         </div>
-                        <div style="position:relative;">
-                            <div
-                                style="font-size:4rem; font-weight:900; color:rgba(255,255,255,0.03); line-height:1; margin-bottom:1rem; font-family:system-ui;">
-                                03</div>
-                            <h3
-                                style="color:#fff; font-size:1.5rem; font-weight:700; margin-bottom:0.8rem; letter-spacing:-0.02em;">
-                                Vector Resolution</h3>
-                            <p
-                                style="color:rgba(255,255,255,0.4); font-size:1.05rem; line-height:1.7; font-weight:300;">
-                                Emergency contact nodes and critical recovery data are revealed instantly. Responders
-                                gain immediate-access call vectors.</p>
-                        </div>
+                        <h3>Vector Resolution</h3>
+                        <p>
+                            Emergency contact nodes and critical recovery data are revealed instantly. Responders and good samaritans gain immediate one-touch call vectors.
+                        </p>
                     </div>
 
                 </div>
 
-
             </div>
         </div>
     </section>
 
     <!-- ═══════════════════════════════════════════ -->
-    <!--  STATS STRIP                                -->
+    <!--  STATS STRIP (FULLY RESPONSIVE)             -->
     <!-- ═══════════════════════════════════════════ -->
-    <section
-        style="background:#050510;padding:2.5rem 2rem;border-top:1px solid rgba(99,102,241,0.12);border-bottom:1px solid rgba(99,102,241,0.12);">
-        <div
-            style="max-width:900px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;text-align:center;">
-            <div>
-                <div style="font-size:2rem;font-weight:800;color:#6366f1;letter-spacing:-0.03em;">50K+</div>
-                <div style="font-size:0.8rem;color:rgba(255,255,255,0.35);margin-top:4px;font-weight:500;">Tags Created
-                </div>
+    <section class="stats-section">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-val c-indigo">50K+</div>
+                <div class="stat-label">Tags Activated</div>
             </div>
-            <div>
-                <div style="font-size:2rem;font-weight:800;color:#a5b4fc;letter-spacing:-0.03em;">99.99%</div>
-                <div style="font-size:0.8rem;color:rgba(255,255,255,0.35);margin-top:4px;font-weight:500;">Uptime</div>
+            <div class="stat-card">
+                <div class="stat-val c-blue">99.99%</div>
+                <div class="stat-label">Cloud Mesh SLA</div>
             </div>
-            <div>
-                <div style="font-size:2rem;font-weight:800;color:#06b6d4;letter-spacing:-0.03em;">0s</div>
-                <div style="font-size:0.8rem;color:rgba(255,255,255,0.35);margin-top:4px;font-weight:500;">App Download
-                    Needed</div>
+            <div class="stat-card">
+                <div class="stat-val c-cyan">0s</div>
+                <div class="stat-label">App Download Needed</div>
             </div>
-            <div>
-                <div style="font-size:2rem;font-weight:800;color:#10b981;letter-spacing:-0.03em;">AES-256</div>
-                <div style="font-size:0.8rem;color:rgba(255,255,255,0.35);margin-top:4px;font-weight:500;">Encryption
-                </div>
+            <div class="stat-card">
+                <div class="stat-val c-emerald">AES-256</div>
+                <div class="stat-label">Zero-Trust Encryption</div>
             </div>
         </div>
     </section>
 
     <!-- ═══════════════════════════════════════════ -->
-    <!--  USE CASES                                  -->
+    <!--  USE CASES (TAG ANYTHING. PROTECT EVERYTHING.) -->
     <!-- ═══════════════════════════════════════════ -->
-    <section style="background:#000;padding:5rem 2rem;">
-        <div style="max-width:1100px;margin:0 auto;">
-            <div style="text-align:center;margin-bottom:3rem;">
-                <div
-                    style="display:inline-flex;align-items:center;gap:8px;background:rgba(99,102,241,0.10);border:1px solid rgba(99,102,241,0.20);border-radius:100px;padding:5px 14px;margin-bottom:1.25rem;">
-                    <span
-                        style="width:6px;height:6px;background:#6366f1;border-radius:50%;display:inline-block;"></span>
-                    <span
-                        style="font-size:0.72rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#a5b4fc;">Versatile
-                        Protection</span>
+    <section id="use-cases">
+        <div class="section-wrap">
+            <div class="section-header">
+                <div class="pill-badge">
+                    <div class="pill-dot"></div>
+                    <span class="pill-text">Versatile Protection</span>
                 </div>
-                <h2
-                    style="font-size:clamp(1.8rem,4vw,2.5rem);font-weight:800;color:#fff;letter-spacing:-0.03em;margin-bottom:0.5rem;">
-                    Tag Anything. Protect Everything.</h2>
-                <p style="color:rgba(255,255,255,0.4);font-size:0.95rem;">One QR sticker. Works on any valuable asset
-                    you own.</p>
+                <h2 class="section-title">Tag Anything. Protect Everything.</h2>
+                <p class="section-sub">
+                    One waterproof QR sticker. Deployed seamlessly across motorbikes, backpacks, laptops, and precious valuables.
+                </p>
             </div>
 
-            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;">
+            <div class="use-cases-grid">
 
-                <!-- Card 1 -->
-                <div style="position:relative;border-radius:20px;overflow:hidden;border:1px solid rgba(99,102,241,0.18);background:rgba(99,102,241,0.04);transition:transform 0.3s,box-shadow 0.3s;cursor:pointer;"
-                    onmouseenter="this.style.transform='translateY(-6px)';this.style.boxShadow='0 20px 60px rgba(99,102,241,0.18)'"
-                    onmouseleave="this.style.transform='translateY(0)';this.style.boxShadow='none'">
-                    <div style="height:190px;overflow:hidden;">
+                <!-- Card 1: Sports Bike & Helmet -->
+                <div class="use-card">
+                    <div class="use-card-img-wrap">
                         <img src="https://images.unsplash.com/photo-1558981359-219d6364c9c8?auto=format&fit=crop&w=700&q=80"
-                            alt="Sports Bike" style="width:100%;height:100%;object-fit:cover;filter:brightness(0.65);">
-                    </div>
-                    <div
-                        style="position:absolute;top:12px;right:12px;background:#fff;border-radius:8px;padding:4px;width:42px;height:42px;box-shadow:0 0 20px rgba(99,102,241,0.7);">
-                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=TagifyBike"
-                            style="width:100%;display:block;border-radius:4px;">
-                    </div>
-                    <div style="padding:1.25rem;">
-                        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
-                            <span style="font-size:1.2rem;">🏍️</span>
-                            <h3 style="color:#fff;font-size:0.95rem;font-weight:700;">Sports Bike</h3>
+                            alt="Sports Bike and Rider Safety" loading="eager">
+                        <div class="use-card-qr-badge">
+                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=TagifyBike" alt="Bike QR">
                         </div>
-                        <p style="color:rgba(255,255,255,0.45);font-size:0.82rem;line-height:1.65;margin:0 0 12px;">
-                            Stick a Tagify QR on your helmet or bike. Rescuers can instantly reach your emergency
-                            contacts.</p>
-                        <span
-                            style="display:inline-flex;align-items:center;gap:5px;font-size:0.72rem;font-weight:700;color:#a5b4fc;letter-spacing:0.05em;text-transform:uppercase;">
-                            <span style="width:5px;height:5px;background:#6366f1;border-radius:50%;"></span> Rider
-                            Safety
+                    </div>
+                    <div class="use-card-body">
+                        <div class="use-card-header">
+                            <span class="use-card-icon">🏍️</span>
+                            <h3 class="use-card-title">Riders & Motorbikes</h3>
+                        </div>
+                        <p class="use-card-desc">
+                            Stick a Tagify QR on your helmet or fuel tank. In an unexpected accident, paramedics and bystanders can notify your family in seconds.
+                        </p>
+                        <span class="use-card-tag use-tag-blue">
+                            ● Rider Safety Vector
                         </span>
                     </div>
                 </div>
 
-                <!-- Card 2 -->
-                <div style="position:relative;border-radius:20px;overflow:hidden;border:1px solid rgba(139,92,246,0.18);background:rgba(139,92,246,0.04);transition:transform 0.3s,box-shadow 0.3s;cursor:pointer;"
-                    onmouseenter="this.style.transform='translateY(-6px)';this.style.boxShadow='0 20px 60px rgba(139,92,246,0.18)'"
-                    onmouseleave="this.style.transform='translateY(0)';this.style.boxShadow='none'">
-                    <div style="height:190px;overflow:hidden;">
+                <!-- Card 2: Laptops & Electronics -->
+                <div class="use-card">
+                    <div class="use-card-img-wrap">
                         <img src="https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=700&q=80"
-                            alt="Laptop" style="width:100%;height:100%;object-fit:cover;filter:brightness(0.65);">
-                    </div>
-                    <div
-                        style="position:absolute;top:12px;right:12px;background:#fff;border-radius:8px;padding:4px;width:42px;height:42px;box-shadow:0 0 20px rgba(139,92,246,0.7);">
-                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=TagifyLaptop"
-                            style="width:100%;display:block;border-radius:4px;">
-                    </div>
-                    <div style="padding:1.25rem;">
-                        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
-                            <span style="font-size:1.2rem;">💻</span>
-                            <h3 style="color:#fff;font-size:0.95rem;font-weight:700;">Laptop &amp; Electronics</h3>
+                            alt="Laptops and Gadgets" loading="eager">
+                        <div class="use-card-qr-badge">
+                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=TagifyLaptop" alt="Laptop QR">
                         </div>
-                        <p style="color:rgba(255,255,255,0.45);font-size:0.82rem;line-height:1.65;margin:0 0 12px;">Lost
-                            your MacBook? A Tagify sticker lets the finder contact you — no personal info exposed.</p>
-                        <span
-                            style="display:inline-flex;align-items:center;gap:5px;font-size:0.72rem;font-weight:700;color:#c4b5fd;letter-spacing:0.05em;text-transform:uppercase;">
-                            <span style="width:5px;height:5px;background:#8b5cf6;border-radius:50%;"></span> Lost &amp;
-                            Found
+                    </div>
+                    <div class="use-card-body">
+                        <div class="use-card-header">
+                            <span class="use-card-icon">💻</span>
+                            <h3 class="use-card-title">Tech & Workstations</h3>
+                        </div>
+                        <p class="use-card-desc">
+                            Left your MacBook or iPad at a cafe? Anyone who finds it can scan the tag and call you immediately — with your private number protected.
+                        </p>
+                        <span class="use-card-tag use-tag-indigo">
+                            ● Lost & Found Recovery
                         </span>
                     </div>
                 </div>
 
-                <!-- Card 3 -->
-                <div style="position:relative;border-radius:20px;overflow:hidden;border:1px solid rgba(16,185,129,0.18);background:rgba(16,185,129,0.04);transition:transform 0.3s,box-shadow 0.3s;cursor:pointer;"
-                    onmouseenter="this.style.transform='translateY(-6px)';this.style.boxShadow='0 20px 60px rgba(16,185,129,0.18)'"
-                    onmouseleave="this.style.transform='translateY(0)';this.style.boxShadow='none'">
-                    <div style="height:190px;overflow:hidden;">
+                <!-- Card 3: Luggage & Valuables -->
+                <div class="use-card">
+                    <div class="use-card-img-wrap">
                         <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=700&q=80"
-                            alt="Luxury Watch" style="width:100%;height:100%;object-fit:cover;filter:brightness(0.65);">
-                    </div>
-                    <div
-                        style="position:absolute;top:12px;right:12px;background:#fff;border-radius:8px;padding:4px;width:42px;height:42px;box-shadow:0 0 20px rgba(16,185,129,0.7);">
-                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=TagifyWatch"
-                            style="width:100%;display:block;border-radius:4px;">
-                    </div>
-                    <div style="padding:1.25rem;">
-                        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
-                            <span style="font-size:1.2rem;">⌚</span>
-                            <h3 style="color:#fff;font-size:0.95rem;font-weight:700;">Luxury Valuables</h3>
+                            alt="Luxury Assets and Luggage" loading="eager">
+                        <div class="use-card-qr-badge">
+                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=TagifyWatch" alt="Valuables QR">
                         </div>
-                        <p style="color:rgba(255,255,255,0.45);font-size:0.82rem;line-height:1.65;margin:0 0 12px;">
-                            Watches, cameras, bags — tag your high-value items. A scan reveals your contact, not your
-                            identity.</p>
-                        <span
-                            style="display:inline-flex;align-items:center;gap:5px;font-size:0.72rem;font-weight:700;color:#6ee7b7;letter-spacing:0.05em;text-transform:uppercase;">
-                            <span style="width:5px;height:5px;background:#10b981;border-radius:50%;"></span> Asset
-                            Protection
+                    </div>
+                    <div class="use-card-body">
+                        <div class="use-card-header">
+                            <span class="use-card-icon">🧳</span>
+                            <h3 class="use-card-title">Luggage & Valuables</h3>
+                        </div>
+                        <p class="use-card-desc">
+                            Airport baggage, camera gear, and keychains. High-resolution smart tags ensure your lost items make it back safely from anywhere on Earth.
+                        </p>
+                        <span class="use-card-tag use-tag-emerald">
+                            ● Global Asset Safety
                         </span>
                     </div>
                 </div>
@@ -1062,765 +1918,692 @@
     </section>
 
     <!-- ═══════════════════════════════════════════ -->
-    <!--  FEATURES                                   -->
+    <!--  SECURITY & INFRASTRUCTURE ARCHITECTURE     -->
     <!-- ═══════════════════════════════════════════ -->
-    <section id="features" style="background:#000;padding:5rem 2rem;border-top:1px solid rgba(255,255,255,0.05);">
-        <div style="max-width:1050px;margin:0 auto;">
-            <div style="text-align:center;margin-bottom:3.5rem;">
-                <div
-                    style="display:inline-flex;align-items:center;gap:8px;background:rgba(99,102,241,0.10);border:1px solid rgba(99,102,241,0.20);border-radius:100px;padding:5px 14px;margin-bottom:1.25rem;">
-                    <span
-                        style="width:6px;height:6px;background:#6366f1;border-radius:50%;display:inline-block;"></span>
-                    <span
-                        style="font-size:0.72rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#a5b4fc;">Why
-                        Tagify</span>
+    <section id="features" style="background: #060917; border-top: 1px solid var(--border-dim);">
+        <div class="section-wrap">
+            <div class="section-header">
+                <div class="pill-badge">
+                    <div class="pill-dot"></div>
+                    <span class="pill-text">Security Architecture</span>
                 </div>
-                <h2
-                    style="font-size:clamp(1.8rem,4vw,2.5rem);font-weight:800;color:#fff;letter-spacing:-0.03em;margin-bottom:0.5rem;">
-                    Enterprise-Grade Safety</h2>
-                <p style="color:rgba(255,255,255,0.4);font-size:0.95rem;">Three pillars that make Tagify the most
-                    trusted QR safety system.</p>
+                <h2 class="section-title">Enterprise-Grade Safety</h2>
+                <p class="section-sub">
+                    Engineered from day one for zero data harvesting, extreme response velocity, and uninterrupted reliability.
+                </p>
             </div>
 
-            <!-- ── TECHNICAL ARCHITECTURE FLOW ── -->
-            <div style="position:relative; margin-top:4rem;">
-
-                <!-- Center line (Desktop only) -->
-                <div class="line-thread"
-                    style="position:absolute; left:50%; top:0; bottom:0; width:1px; background:linear-gradient(180deg, rgba(99,102,241,0) 0%, rgba(99,102,241,0.5) 15%, rgba(99,102,241,0.5) 85%, rgba(99,102,241,0) 100%); transform:translateX(-50%);">
-                </div>
-
-                <style>
-                    @media (max-width: 850px) {
-                        .line-thread {
-                            display: none;
-                        }
-
-                        .arch-node {
-                            flex-direction: column !important;
-                            text-align: center !important;
-                            gap: 2rem !important;
-                        }
-
-                        .node-content {
-                            padding: 0 !important;
-                            width: 100% !important;
-                        }
-
-                        .node-marker {
-                            margin: 0 auto !important;
-                        }
-
-                        .arch-node:nth-child(even) {
-                            flex-direction: column !important;
-                        }
-                    }
-
-                    .glow-dot {
-                        animation: pulseGlow 3s infinite;
-                    }
-
-                    @keyframes pulseGlow {
-
-                        0%,
-                        100% {
-                            opacity: 0.4;
-                            transform: scale(1);
-                        }
-
-                        50% {
-                            opacity: 1;
-                            transform: scale(1.2);
-                        }
-                    }
-                </style>
-
-                <!-- Step 01 -->
-                <div class="arch-node" style="display:flex; align-items:center; margin-bottom:6rem; position:relative;">
-                    <div class="node-content" style="flex:1; padding-right:4rem; text-align:right;">
-                        <span
-                            style="font-size:0.7rem; font-weight:800; color:#6366f1; letter-spacing:0.2em; text-transform:uppercase; display:block; margin-bottom:0.5rem;">Infrastructure
-                            Layer</span>
-                        <h3 style="color:#fff; font-size:1.4rem; font-weight:800; margin-bottom:1rem;">Bank-Level
-                            Encryption</h3>
-                        <p
-                            style="color:rgba(255,255,255,0.45); font-size:0.9rem; line-height:1.7; max-width:400px; margin-left:auto;">
-                            All user data is processed through an <strong style="color:#fff;">AES-256 encrypted</strong>
-                            bridge. Your real phone number never touches our permanent storage logs.
-                        </p>
+            <div class="features-grid-cards">
+                <!-- Pillar 1 -->
+                <div class="feat-pillar-card">
+                    <div class="feat-top-bar">
+                        <div class="feat-icon-bubble">🔐</div>
+                        <span class="feat-step-chip">01</span>
                     </div>
-                    <div class="node-marker"
-                        style="flex-shrink:0; width:60px; height:60px; background:#000; border:2px solid #6366f1; border-radius:50%; display:flex; align-items:center; justify-content:center; position:relative; z-index:2; box-shadow:0 0 20px rgba(99,102,241,0.3);">
-                        <span style="color:#6366f1; font-weight:900; font-size:1.1rem;">01</span>
-                        <div class="glow-dot"
-                            style="position:absolute; inset:-4px; border:1px solid rgba(99,102,241,0.5); border-radius:50%;">
-                        </div>
-                    </div>
-                    <div style="flex:1; padding-left:4rem;">
-                        <div
-                            style="display:inline-flex; align-items:center; gap:12px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); padding:0.8rem 1.2rem; border-radius:12px;">
-                            <span style="font-size:1.5rem;">🔐</span>
-                            <div style="text-align:left;">
-                                <div style="color:#fff; font-size:0.75rem; font-weight:700;">Secure Protocol</div>
-                                <div
-                                    style="color:rgba(16,185,129,0.8); font-size:0.65rem; font-weight:600; text-transform:uppercase;">
-                                    Active Bridge</div>
-                            </div>
-                        </div>
+                    <h3 class="feat-title">Bank-Level Encryption</h3>
+                    <p class="feat-desc">
+                        All emergency records are sealed via an AES-256 encrypted gateway. Real contact details are never logged in open plaintext or sold to data brokers.
+                    </p>
+                    <div class="feat-metric-badge">
+                        <span class="dot"></span>
+                        <span>AES-256 Cryptographic Bridge</span>
                     </div>
                 </div>
 
-                <!-- Step 02 -->
-                <div class="arch-node"
-                    style="display:flex; align-items:center; flex-direction:row-reverse; margin-bottom:6rem; position:relative;">
-                    <div class="node-content" style="flex:1; padding-left:4rem; text-align:left;">
-                        <span
-                            style="font-size:0.7rem; font-weight:800; color:#3b82f6; letter-spacing:0.2em; text-transform:uppercase; display:block; margin-bottom:0.5rem;">Transmission
-                            Layer</span>
-                        <h3 style="color:#fff; font-size:1.4rem; font-weight:800; margin-bottom:1rem;">Instant
-                            Transmission</h3>
-                        <p style="color:rgba(255,255,255,0.45); font-size:0.9rem; line-height:1.7; max-width:400px;">
-                            Optimized for emergency response. <strong style="color:#fff;">Zero-friction access</strong>
-                            means rescuers reach your contacts in under 3 seconds without any app load.
-                        </p>
+                <!-- Pillar 2 -->
+                <div class="feat-pillar-card">
+                    <div class="feat-top-bar">
+                        <div class="feat-icon-bubble">⚡</div>
+                        <span class="feat-step-chip">02</span>
                     </div>
-                    <div class="node-marker"
-                        style="flex-shrink:0; width:60px; height:60px; background:#000; border:2px solid #3b82f6; border-radius:50%; display:flex; align-items:center; justify-content:center; position:relative; z-index:2; box-shadow:0 0 20px rgba(59,130,246,0.3);">
-                        <span style="color:#3b82f6; font-weight:900; font-size:1.1rem;">02</span>
-                        <div class="glow-dot"
-                            style="position:absolute; inset:-4px; border:1px solid rgba(59,130,246,0.5); border-radius:50%;">
-                        </div>
-                    </div>
-                    <div style="flex:1; padding-right:4rem; text-align:right;">
-                        <div
-                            style="display:inline-flex; align-items:center; gap:12px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); padding:0.8rem 1.2rem; border-radius:12px;">
-                            <span style="font-size:1.5rem;">⚡</span>
-                            <div style="text-align:left;">
-                                <div style="color:#fff; font-size:0.75rem; font-weight:700;">Ping Rate</div>
-                                <div
-                                    style="color:#3b82f6; font-size:0.65rem; font-weight:600; text-transform:uppercase;">
-                                    12ms Optimized</div>
-                            </div>
-                        </div>
+                    <h3 class="feat-title">Sub-3s Transmission</h3>
+                    <p class="feat-desc">
+                        Zero bloated frameworks or app store downloads. Scanners touch standard mobile web protocols to connect to your contact roster in under 3 seconds.
+                    </p>
+                    <div class="feat-metric-badge">
+                        <span class="dot"></span>
+                        <span>12ms Server Edge Ping</span>
                     </div>
                 </div>
 
-                <!-- Step 03 -->
-                <div class="arch-node" style="display:flex; align-items:center; margin-bottom:2rem; position:relative;">
-                    <div class="node-content" style="flex:1; padding-right:4rem; text-align:right;">
-                        <span
-                            style="font-size:0.7rem; font-weight:800; color:#06b6d4; letter-spacing:0.2em; text-transform:uppercase; display:block; margin-bottom:0.5rem;">Availability
-                            Layer</span>
-                        <h3 style="color:#fff; font-size:1.4rem; font-weight:800; margin-bottom:1rem;">Global Cloud Mesh
-                        </h3>
-                        <p
-                            style="color:rgba(255,255,255,0.45); font-size:0.9rem; line-height:1.7; max-width:400px; margin-left:auto;">
-                            Deployed across a <strong style="color:#fff;">distributed cloud partition</strong>. Your tag
-                            is accessible from any geographic region with 99.99% guaranteed uptime.
-                        </p>
+                <!-- Pillar 3 -->
+                <div class="feat-pillar-card">
+                    <div class="feat-top-bar">
+                        <div class="feat-icon-bubble">🌐</div>
+                        <span class="feat-step-chip">03</span>
                     </div>
-                    <div class="node-marker"
-                        style="flex-shrink:0; width:60px; height:60px; background:#000; border:2px solid #06b6d4; border-radius:50%; display:flex; align-items:center; justify-content:center; position:relative; z-index:2; box-shadow:0 0 20px rgba(6,182,212,0.3);">
-                        <span style="color:#06b6d4; font-weight:900; font-size:1.1rem;">03</span>
-                        <div class="glow-dot"
-                            style="position:absolute; inset:-4px; border:1px solid rgba(6,182,212,0.5); border-radius:50%;">
-                        </div>
+                    <h3 class="feat-title">Global Cloud Mesh</h3>
+                    <p class="feat-desc">
+                        Distributed across high-availability cloud partitions. Your tag functions flawlessly in urban centers, rural highways, or international airports.
+                    </p>
+                    <div class="feat-metric-badge">
+                        <span class="dot"></span>
+                        <span>99.99% Availability Guarantee</span>
                     </div>
-                    <div style="flex:1; padding-left:4rem;">
-                        <div
-                            style="display:inline-flex; align-items:center; gap:12px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); padding:0.8rem 1.2rem; border-radius:12px;">
-                            <span style="font-size:1.5rem;">🌐</span>
-                            <div style="text-align:left;">
-                                <div style="color:#fff; font-size:0.75rem; font-weight:700;">Global Mesh</div>
-                                <div
-                                    style="color:#06b6d4; font-size:0.65rem; font-weight:600; text-transform:uppercase;">
-                                    99.99% SLA</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-
-            <div
-                style="width:100%;height:1px;background:linear-gradient(90deg,transparent,rgba(99,102,241,0.4),rgba(139,92,246,0.4),transparent);margin-top:3rem;margin-bottom:2rem;">
-            </div>
-
-            <div style="display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:2rem;">
-                <div style="display:flex;align-items:center;gap:6px;color:rgba(255,255,255,0.4);font-size:0.82rem;">
-                    <span style="color:#10b981;font-weight:700;">✓</span> No credit card required
-                </div>
-                <div style="display:flex;align-items:center;gap:6px;color:rgba(255,255,255,0.4);font-size:0.82rem;">
-                    <span style="color:#10b981;font-weight:700;">✓</span> Setup in under 60 seconds
-                </div>
-                <div style="display:flex;align-items:center;gap:6px;color:rgba(255,255,255,0.4);font-size:0.82rem;">
-                    <span style="color:#10b981;font-weight:700;">✓</span> Works on any smartphone
-                </div>
-                <div style="display:flex;align-items:center;gap:6px;color:rgba(255,255,255,0.4);font-size:0.82rem;">
-                    <span style="color:#10b981;font-weight:700;">✓</span> GDPR compliant
                 </div>
             </div>
 
-            <section id="cta"
-                style="background:#000;padding:6rem 2rem;text-align:center;border-top:1px solid rgba(255,255,255,0.05);position:relative;overflow:hidden;">
-                <div
-                    style="position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 50% 50%,rgba(99,102,241,0.12) 0%,transparent 70%);pointer-events:none;">
+            <!-- Comparison Table -->
+            <div class="comparison-wrap">
+                <div style="font-size: 0.8rem; color: #94a3b8; margin-bottom: 0.8rem; text-align: right;">👉 Swipe to compare features ↔</div>
+                <table class="comp-table">
+                    <thead>
+                        <tr>
+                            <th>Feature Comparison</th>
+                            <th class="highlight-col">Tagify Smart QR</th>
+                            <th>Traditional AirTags / GPS</th>
+                            <th>Paper Phone Stickers</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Battery & Charging</strong></td>
+                            <td class="highlight-col"><span class="check-yes">✓ Never Needed</span></td>
+                            <td><span class="check-no">Requires Batteries</span></td>
+                            <td><span class="check-yes">None</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Privacy & Identity Protection</strong></td>
+                            <td class="highlight-col"><span class="check-yes">✓ Decoupled AES-256</span></td>
+                            <td>Tied to Apple / Google ID</td>
+                            <td><span class="check-no">Exposed to Everyone</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Emergency Calling Protocol</strong></td>
+                            <td class="highlight-col"><span class="check-yes">✓ 1-Tap Multi-Contact</span></td>
+                            <td>Location ping only</td>
+                            <td>Manual phone dial</td>
+                        </tr>
+                        <tr>
+                            <td><strong>App Required for Finder</strong></td>
+                            <td class="highlight-col"><span class="check-yes">✓ 0 App (Universal)</span></td>
+                            <td>Requires specific OS/App</td>
+                            <td>None</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Ongoing Subscription</strong></td>
+                            <td class="highlight-col"><span class="check-yes">✓ 100% Free Forever</span></td>
+                            <td>$29 - $99 + Monthly SIM</td>
+                            <td>Cheap but perishable</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!--  FAQ ACCORDION                              -->
+    <!-- ═══════════════════════════════════════════ -->
+    <section id="faq" style="background: #030611; border-top: 1px solid var(--border-dim);">
+        <div class="section-wrap">
+            <div class="section-header">
+                <div class="pill-badge">
+                    <div class="pill-dot"></div>
+                    <span class="pill-text">Common Questions</span>
                 </div>
-                <div style="position:relative;z-index:1;max-width:600px;margin:0 auto;">
-                    <div
-                        style="display:inline-flex;align-items:center;gap:8px;background:rgba(99,102,241,0.10);border:1px solid rgba(99,102,241,0.20);border-radius:100px;padding:5px 14px;margin-bottom:1.5rem;">
-                        <span
-                            style="width:6px;height:6px;background:#6366f1;border-radius:50%;display:inline-block;animation:pulse-dot 1.5s ease-in-out infinite;"></span>
-                        <span
-                            style="font-size:0.72rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#a5b4fc;">Free
-                            Forever</span>
+                <h2 class="section-title">Frequently Asked Questions</h2>
+                <p class="section-sub">
+                    Everything you need to know about setting up and using Tagify for your personal safety.
+                </p>
+            </div>
+
+            <div class="faq-wrap">
+                <div class="faq-item open">
+                    <div class="faq-question">
+                        <span>How does Tagify protect my phone number?</span>
+                        <div class="faq-arrow">▼</div>
                     </div>
-                    <h2
-                        style="font-size:clamp(2rem,5vw,3rem);font-weight:800;color:#fff;letter-spacing:-0.04em;line-height:1.15;margin-bottom:1rem;">
-                        Digital Safety Made Simple.</h2>
-                    <p style="color:rgba(255,255,255,0.45);font-size:1rem;margin-bottom:2.5rem;line-height:1.6;">Create
-                        your
-                        free Tagify QR tag in under 60 seconds. No app, no signup, no credit card.</p>
-                    <a href="/generate.html"
-                        style="display:inline-flex;align-items:center;gap:10px;background:#6366f1;color:#fff;text-decoration:none;padding:1rem 2.5rem;border-radius:14px;font-size:1rem;font-weight:700;letter-spacing:-0.01em;transition:background 0.2s,box-shadow 0.2s,transform 0.2s;box-shadow:0 0 40px rgba(99,102,241,0.35);"
-                        onmouseenter="this.style.background='#5254cc';this.style.transform='translateY(-2px)';this.style.boxShadow='0 0 60px rgba(99,102,241,0.5)'"
-                        onmouseleave="this.style.background='#6366f1';this.style.transform='translateY(0)';this.style.boxShadow='0 0 40px rgba(99,102,241,0.35)'">
-                        Create Your Tag — Free
-                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
-                                d="M5 12h14M12 5l7 7-7 7" />
+                    <div class="faq-answer">
+                        When someone scans your physical QR tag, they are routed through our secure bridge. Rather than printing your phone number openly on a helmet or bag where strangers can harvest it, Tagify acts as a privacy shield with encrypted call links.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <span>Does the person who scans my tag need an app?</span>
+                        <div class="faq-arrow">▼</div>
+                    </div>
+                    <div class="faq-answer">
+                        No! That is the core advantage of Tagify. Anyone with an iPhone or Android camera can point at your QR sticker. The contact screen opens immediately in their native browser with zero downloads.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <span>Can I add multiple emergency contacts?</span>
+                        <div class="faq-arrow">▼</div>
+                    </div>
+                    <div class="faq-answer">
+                        Yes. You can specify Primary Owner, Guardian, and Emergency Backup Contacts. If one person doesn't pick up during a crisis, rescuers have immediate alternatives on a single screen.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <span>How do I print the QR tag after generating it?</span>
+                        <div class="faq-arrow">▼</div>
+                    </div>
+                    <div class="faq-answer">
+                        Once created, you can instantly download high-resolution PNG or SVG vectors. You can print them on standard sticker sheets, vinyl waterproof decals, or laser-engrave them onto metal tags.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!--  CALL TO ACTION                             -->
+    <!-- ═══════════════════════════════════════════ -->
+    <section id="cta-section">
+        <div class="cta-card">
+            <div class="cta-content">
+                <div class="pill-badge" style="background: rgba(99, 102, 241, 0.15); border-color: rgba(99, 102, 241, 0.35);">
+                    <div class="pill-dot" style="background:#10b981;"></div>
+                    <span class="pill-text" style="color:#a5b4fc;">Free Forever • Instant Setup</span>
+                </div>
+
+                <h2 class="cta-title">Digital Safety Made Simple.</h2>
+
+                <p class="cta-sub">
+                    Generate your personal emergency QR tag in under 60 seconds. No registration hurdles, no app downloads, and no credit card required.
+                </p>
+
+                <div class="cta-btn-wrap">
+                    <a href="/generate.html" class="btn-cta-primary">
+                        <span>Create Your Free Tag</span>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                            <polyline points="12 5 19 12 12 19"></polyline>
                         </svg>
                     </a>
                 </div>
-            </section>
 
+                <div class="cta-perks">
+                    <div class="cta-perk">
+                        <span>✓</span> 60-Second Instant Setup
+                    </div>
+                    <div class="cta-perk">
+                        <span>✓</span> Works on Any Smartphone
+                    </div>
+                    <div class="cta-perk">
+                        <span>✓</span> Privacy-First Encryption
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
 
-            <!-- ═══════════════════════════════════════════ -->
-            <!--  SCAN MODAL                                 -->
-            <!-- ═══════════════════════════════════════════ -->
-            <div class="scan-overlay" id="scan-overlay">
-                <div class="scan-modal">
-                    <button class="close-scan" id="close-scan">×</button>
-                    <div class="scan-phone">
-                        <div class="scan-phone-notch"></div>
-                        <div class="scan-phone-screen">
-                            <!-- STATE 1: Scanning -->
-                            <div id="scan-state-scanning">
-                                <div style="padding:1.5rem; text-align:center;">
-                                    <div
-                                        style="width:120px; height:120px; border:2px dashed rgba(59,130,246,0.3); border-radius:12px; margin:0 auto 1.5rem; position:relative; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,0.02);">
-                                        <div id="scan-beam"
-                                            style="position:absolute; top:4px; left:4px; right:4px; height:2px; background:#6366f1; box-shadow:0 0 15px #6366f1; z-index:2; border-radius:10px;">
-                                        </div>
-                                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=TagifyDemo"
-                                            style="width:90px; opacity:0.8; filter:invert(1);">
-                                    </div>
-                                    <h3 style="color:#fff; font-size:1.1rem; margin-bottom:0.5rem; font-weight:700;">
-                                        Scanning
-                                        Tag...</h3>
-                                    <p style="color:rgba(255,255,255,0.4); font-size:0.85rem;">Establishing secure
-                                        AES-256
-                                        bridge</p>
-                                </div>
+    <!-- ═══════════════════════════════════════════ -->
+    <!--  SCAN MODAL (PRESERVED DEMO STRUCTURE)      -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div class="scan-overlay" id="scan-overlay" role="dialog" aria-modal="true" aria-label="Tagify QR Scanner Simulation">
+        <div class="scan-modal">
+            <button class="close-scan" id="close-scan" aria-label="Close scan simulation">×</button>
+
+            <div class="scan-phone">
+                <div class="scan-phone-notch"></div>
+                <div class="scan-phone-screen">
+
+                    <!-- STATE 1: Scanning Beam -->
+                    <div id="scan-state-scanning">
+                        <div style="padding:1.2rem; text-align:center;">
+                            <div style="width:110px; height:110px; border:2px dashed rgba(59,130,246,0.4); border-radius:14px; margin:0 auto 1.2rem; position:relative; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,0.03);">
+                                <div id="scan-beam" style="position:absolute; top:4px; left:4px; right:4px; height:2.5px; background:#6366f1; box-shadow:0 0 16px #6366f1; z-index:2; border-radius:10px;"></div>
+                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=TagifyDemo" style="width:85px; opacity:0.85; filter:invert(1);" alt="QR Scan Target">
                             </div>
-                            <!-- STATE 2: Contacts -->
-                            <div id="scan-state-contacts" style="display:none; opacity:0;">
-                                <div style="padding:1.2rem;">
-                                    <div style="text-align:center; margin-bottom:1.5rem;">
-                                        <div
-                                            style="width:50px; height:50px; background:rgba(16,185,129,0.1); border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 0.8rem; border:1px solid rgba(16,185,129,0.2);">
-                                            <span style="color:#10b981; font-size:1.2rem;">✓</span>
-                                        </div>
-                                        <h3 style="color:#fff; font-size:1rem; margin-bottom:0.2rem; font-weight:700;">
-                                            Tag
-                                            Verified</h3>
-                                        <p style="color:rgba(255,255,255,0.4); font-size:0.75rem;">Secure Connection
-                                            Established
-                                        </p>
-                                    </div>
-                                    <div style="display:flex; flex-direction:column; gap:0.8rem;">
-                                        <!-- 1. Owner -->
-                                        <div
-                                            style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:0.8rem; display:flex; align-items:center; gap:12px;">
-                                            <div
-                                                style="width:36px; height:36px; background:#6366f1; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1.1rem;">
-                                                👤</div>
-                                            <div style="text-align:left;">
-                                                <div
-                                                    style="color:rgba(255,255,255,0.4); font-size:0.65rem; text-transform:uppercase; font-weight:800; letter-spacing:0.05em;">
-                                                    1. Owner</div>
-                                                <div style="color:#fff; font-size:0.9rem; font-weight:700;">Alex Rider
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <!-- 2. Guardian -->
-                                        <div
-                                            style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:0.8rem; display:flex; align-items:center; gap:12px;">
-                                            <div
-                                                style="width:36px; height:36px; background:#3b82f6; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1.1rem;">
-                                                🛡️</div>
-                                            <div style="text-align:left;">
-                                                <div
-                                                    style="color:rgba(255,255,255,0.4); font-size:0.65rem; text-transform:uppercase; font-weight:800; letter-spacing:0.05em;">
-                                                    2. Guardian</div>
-                                                <div style="color:#fff; font-size:0.9rem; font-weight:700;">Sarah Chen
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <!-- 3. Friend -->
-                                        <div
-                                            style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:0.8rem; display:flex; align-items:center; gap:12px;">
-                                            <div
-                                                style="width:36px; height:36px; background:#10b981; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1.1rem;">
-                                                👥</div>
-                                            <div style="text-align:left;">
-                                                <div
-                                                    style="color:rgba(255,255,255,0.4); font-size:0.65rem; text-transform:uppercase; font-weight:800; letter-spacing:0.05em;">
-                                                    3. Friend</div>
-                                                <div style="color:#fff; font-size:0.9rem; font-weight:700;">Mike Ross
-                                                </div>
-                                            </div>
+                            <h3 style="color:#fff; font-size:1.05rem; margin-bottom:0.4rem; font-weight:700;">Scanning Tag...</h3>
+                            <p style="color:rgba(255,255,255,0.45); font-size:0.8rem;">Establishing secure AES-256 bridge</p>
+                        </div>
+                    </div>
+
+                    <!-- STATE 2: Verified Contacts Handshake -->
+                    <div id="scan-state-contacts" style="display:none; opacity:0;">
+                        <div style="padding:0.6rem 0.2rem;">
+                            <div style="text-align:center; margin-bottom:1.1rem;">
+                                <div style="width:44px; height:44px; background:rgba(16,185,129,0.12); border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 0.6rem; border:1px solid rgba(16,185,129,0.3);">
+                                    <span style="color:#10b981; font-size:1.2rem; font-weight:800;">✓</span>
+                                </div>
+                                <h3 style="color:#fff; font-size:0.95rem; margin-bottom:0.2rem; font-weight:700;">Tag Verified</h3>
+                                <p style="color:rgba(255,255,255,0.45); font-size:0.72rem;">Secure Connection Established</p>
+                            </div>
+
+                            <div style="display:flex; flex-direction:column; gap:0.65rem;">
+                                <!-- 1. Owner -->
+                                <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:0.65rem 0.75rem; display:flex; align-items:center; justify-content:space-between;">
+                                    <div style="display:flex; align-items:center; gap:10px; text-align:left;">
+                                        <div style="width:32px; height:32px; background:#6366f1; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:0.95rem;">👤</div>
+                                        <div>
+                                            <div style="color:rgba(255,255,255,0.4); font-size:0.6rem; text-transform:uppercase; font-weight:800; letter-spacing:0.04em;">1. Owner</div>
+                                            <div style="color:#fff; font-size:0.85rem; font-weight:700;">Alex Rider</div>
                                         </div>
                                     </div>
+                                    <div style="width:26px; height:26px; background:#10b981; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.7rem; color:#fff; box-shadow:0 0 10px rgba(16,185,129,0.5);">📞</div>
+                                </div>
+
+                                <!-- 2. Guardian -->
+                                <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:0.65rem 0.75rem; display:flex; align-items:center; justify-content:space-between;">
+                                    <div style="display:flex; align-items:center; gap:10px; text-align:left;">
+                                        <div style="width:32px; height:32px; background:#3b82f6; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:0.95rem;">🛡️</div>
+                                        <div>
+                                            <div style="color:rgba(255,255,255,0.4); font-size:0.6rem; text-transform:uppercase; font-weight:800; letter-spacing:0.04em;">2. Guardian</div>
+                                            <div style="color:#fff; font-size:0.85rem; font-weight:700;">Sarah Chen</div>
+                                        </div>
+                                    </div>
+                                    <div style="width:26px; height:26px; background:#10b981; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.7rem; color:#fff; box-shadow:0 0 10px rgba(16,185,129,0.5);">📞</div>
+                                </div>
+
+                                <!-- 3. Friend -->
+                                <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:0.65rem 0.75rem; display:flex; align-items:center; justify-content:space-between;">
+                                    <div style="display:flex; align-items:center; gap:10px; text-align:left;">
+                                        <div style="width:32px; height:32px; background:#10b981; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:0.95rem;">👥</div>
+                                        <div>
+                                            <div style="color:rgba(255,255,255,0.4); font-size:0.6rem; text-transform:uppercase; font-weight:800; letter-spacing:0.04em;">3. Friend</div>
+                                            <div style="color:#fff; font-size:0.85rem; font-weight:700;">Mike Ross</div>
+                                        </div>
+                                    </div>
+                                    <div style="width:26px; height:26px; background:#10b981; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.7rem; color:#fff; box-shadow:0 0 10px rgba(16,185,129,0.5);">📞</div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <p
-                        style="text-align:center; color:rgba(255,255,255,0.2); font-size:0.65rem; margin-top:2rem; letter-spacing:0.05em; text-transform:uppercase;">
-                        Secure Bridge Powered by Tagify AES-256</p>
+
                 </div>
             </div>
 
-            <script>
-                (function () {
-                    const scene = new THREE.Scene();
-                    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
-                    camera.position.set(0, 0, 15);
+            <p style="text-align:center; color:rgba(255,255,255,0.3); font-size:0.7rem; margin-top:1.2rem; letter-spacing:0.06em; text-transform:uppercase; font-weight:600;">
+                Secure Bridge Powered by Tagify AES-256
+            </p>
+        </div>
+    </div>
 
-                    let renderer;
-                    const canvas = document.getElementById('three-canvas');
-                    if (canvas) {
-                        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, canvas: canvas });
-                    } else {
-                        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-                        const heroSection = document.getElementById('hero');
-                        if (heroSection) heroSection.appendChild(renderer.domElement);
-                        else document.body.appendChild(renderer.domElement);
+    <!-- ═══════════════════════════════════════════ -->
+    <!--  FOOTER                                     -->
+    <!-- ═══════════════════════════════════════════ -->
+    <footer>
+        <div class="footer-container">
+            <div class="footer-top">
+                <div class="footer-brand">
+                    <div class="brand">
+                        <div class="brand-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                                <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                                <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                                <path d="M14 14h3v3h-3z"></path>
+                            </svg>
+                        </div>
+                        <div class="brand-text">TAGIFY<span>.</span></div>
+                    </div>
+                    <p>
+                        High-security emergency identity systems for motorists, travelers, and device owners worldwide.
+                    </p>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Platform</h4>
+                    <ul class="footer-links">
+                        <li><a href="/generate.html">Generate Smart Tag</a></li>
+                        <li><a href="#protocol-experience">How It Works</a></li>
+                        <li><a href="#use-cases">Use Cases</a></li>
+                        <li><a href="#features">Security Features</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Resources</h4>
+                    <ul class="footer-links">
+                        <li><a href="#faq">FAQ</a></li>
+                        <li><a href="/generate.html">Print Decals</a></li>
+                        <li><a href="#protocol-experience">Live Simulation</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Emergency Line</h4>
+                    <ul class="footer-links">
+                        <li><a href="mailto:heshaikayanro@gmail.com">heshaikayanro@gmail.com</a></li>
+                        <li><a href="tel:+918694082378">+91 86940 82378</a></li>
+                        <li style="margin-top:0.5rem;">
+                            <div class="status-badge">
+                                <div class="status-dot"></div>
+                                <span>All Systems Operational</span>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <div>&copy; 2025–2026 Tagify Network. All rights reserved.</div>
+                <div>Digital Safety & Emergency Response Protocol</div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!--  THREE.JS CINEMATIC HERO SCENE              -->
+    <!-- ═══════════════════════════════════════════ -->
+    <script>
+        (function () {
+            const canvas = document.getElementById('three-canvas');
+            if (!canvas || typeof THREE === 'undefined') return;
+
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.set(0, 0, 15);
+
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, canvas: canvas });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+
+            // BRANDED ENERGY GRID
+            const gridGroup = new THREE.Group();
+            scene.add(gridGroup);
+
+            const width = 26;
+            const height = 15;
+            const segmentsX = 26;
+            const segmentsY = 15;
+
+            const geometry = new THREE.PlaneGeometry(width, height, segmentsX, segmentsY);
+            const initialPositions = geometry.attributes.position.array.slice();
+
+            // Grid Lines (Digital Blue)
+            const wireframe = new THREE.WireframeGeometry(geometry);
+            const lineMat = new THREE.LineBasicMaterial({
+                color: 0x3b82f6,
+                transparent: true,
+                opacity: 0.14,
+                blending: THREE.AdditiveBlending
+            });
+            const gridLines = new THREE.LineSegments(wireframe, lineMat);
+            gridGroup.add(gridLines);
+
+            // Pixelated Nodes (Square Points)
+            const pointsMat = new THREE.PointsMaterial({
+                color: 0x6366f1,
+                size: 0.14,
+                transparent: true,
+                opacity: 0.7,
+                sizeAttenuation: true,
+                blending: THREE.AdditiveBlending
+            });
+            const gridPoints = new THREE.Points(geometry, pointsMat);
+            gridGroup.add(gridPoints);
+
+            // QR FINDING PATTERNS
+            const finderGroup = new THREE.Group();
+            scene.add(finderGroup);
+
+            function createFinder(x, y, size) {
+                const shape = new THREE.Group();
+                const outerGeo = new THREE.EdgesGeometry(new THREE.PlaneGeometry(size, size));
+                const outerLines = new THREE.LineSegments(outerGeo, new THREE.LineBasicMaterial({ color: 0x3b82f6, transparent: true, opacity: 0.55 }));
+                shape.add(outerLines);
+
+                const midGeo = new THREE.EdgesGeometry(new THREE.PlaneGeometry(size * 0.72, size * 0.72));
+                const midLines = new THREE.LineSegments(midGeo, new THREE.LineBasicMaterial({ color: 0x6366f1, transparent: true, opacity: 0.4 }));
+                shape.add(midLines);
+
+                const innerGeo = new THREE.PlaneGeometry(size * 0.42, size * 0.42);
+                const innerMat = new THREE.MeshBasicMaterial({ color: 0x6366f1, transparent: true, opacity: 0.25, side: THREE.DoubleSide });
+                const inner = new THREE.Mesh(innerGeo, innerMat);
+                shape.add(inner);
+
+                shape.position.set(x, y, 1);
+                return shape;
+            }
+
+            const f1 = createFinder(-11, 5.5, 2.8);
+            const f2 = createFinder(11, 5.5, 2.8);
+            const f3 = createFinder(-11, -5.5, 2.8);
+            finderGroup.add(f1, f2, f3);
+
+            // QR DATA MODULE CLUSTERS
+            const clusterGroup = new THREE.Group();
+            scene.add(clusterGroup);
+
+            function createQRCluster(x, y, z) {
+                const cluster = new THREE.Group();
+                const boxGeo = new THREE.BoxGeometry(0.16, 0.16, 0.05);
+                for (let i = 0; i < 3; i++) {
+                    for (let j = 0; j < 3; j++) {
+                        if (Math.random() > 0.4) {
+                            const mat = new THREE.MeshBasicMaterial({ color: 0x3b82f6, transparent: true, opacity: 0.2 });
+                            const box = new THREE.Mesh(boxGeo, mat);
+                            box.position.set(i * 0.2, j * 0.2, 0);
+                            cluster.add(box);
+                        }
                     }
+                }
+                cluster.position.set(x, y, z);
+                cluster.userData = { speed: 0.005 + Math.random() * 0.01 };
+                return cluster;
+            }
+
+            const clusters = [];
+            for (let i = 0; i < 18; i++) {
+                const c = createQRCluster((Math.random() - 0.5) * 30, (Math.random() - 0.5) * 20, (Math.random() - 0.5) * 8);
+                clusterGroup.add(c);
+                clusters.push(c);
+            }
+
+            // CINEMATIC SCANNER BEAM
+            const beamGroup = new THREE.Group();
+            scene.add(beamGroup);
+
+            const beamWidth = 32;
+            const beamGeo = new THREE.PlaneGeometry(beamWidth, 0.05);
+            const beamMat = new THREE.MeshBasicMaterial({
+                color: 0x6366f1,
+                transparent: true,
+                opacity: 0.75,
+                blending: THREE.AdditiveBlending,
+                side: THREE.DoubleSide
+            });
+            const beam = new THREE.Mesh(beamGeo, beamMat);
+            beamGroup.add(beam);
+
+            const beamGlowGeo = new THREE.PlaneGeometry(beamWidth, 0.45);
+            const beamGlowMat = new THREE.MeshBasicMaterial({
+                color: 0x3b82f6,
+                transparent: true,
+                opacity: 0.15,
+                blending: THREE.AdditiveBlending,
+                side: THREE.DoubleSide
+            });
+            const beamGlow = new THREE.Mesh(beamGlowGeo, beamGlowMat);
+            beamGroup.add(beamGlow);
+
+            let mouseX = 0, mouseY = 0;
+            window.addEventListener('mousemove', (e) => {
+                mouseX = (e.clientX / window.innerWidth - 0.5);
+                mouseY = (e.clientY / window.innerHeight - 0.5);
+            }, { passive: true });
+
+            const clock = new THREE.Clock();
+            function animate() {
+                requestAnimationFrame(animate);
+                const t = clock.getElapsedTime();
+
+                // Sweep Scanner Beam
+                const beamY = 7.5 - (t * 3.8 % 15);
+                beamGroup.position.y = beamY;
+                beamMat.opacity = 0.4 + Math.abs(Math.sin(t * 2)) * 0.35;
+                beamGlowMat.opacity = 0.1 + Math.abs(Math.sin(t * 2)) * 0.1;
+
+                // Wave animation for grid
+                const posAttr = geometry.attributes.position;
+                for (let i = 0; i < posAttr.count; i++) {
+                    const x = initialPositions[i * 3];
+                    const y = initialPositions[i * 3 + 1];
+                    const z = Math.sin(x * 0.28 + t * 0.55) * 0.45 + Math.cos(y * 0.35 + t * 0.4) * 0.45;
+                    posAttr.setZ(i, z);
+                }
+                posAttr.needsUpdate = true;
+                gridLines.geometry.dispose();
+                gridLines.geometry = new THREE.WireframeGeometry(geometry);
+
+                // Cluster floating
+                clusters.forEach(c => {
+                    c.rotation.y += c.userData.speed;
+                    c.position.y += Math.sin(t * 0.5 + c.position.x) * 0.004;
+                });
+
+                // Parallax drift
+                gridGroup.rotation.x = -0.25 + mouseY * 0.08;
+                gridGroup.rotation.y = mouseX * 0.08;
+                finderGroup.rotation.x = -0.1 + mouseY * 0.04;
+                finderGroup.rotation.y = mouseX * 0.04;
+
+                camera.position.x += (mouseX * 4 - camera.position.x) * 0.05;
+                camera.position.y += (-mouseY * 4 - camera.position.y) * 0.05;
+                camera.lookAt(0, 0, 0);
+
+                renderer.render(scene, camera);
+            }
+            animate();
+
+            let resizeTimer;
+            window.addEventListener('resize', () => {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(() => {
+                    camera.aspect = window.innerWidth / window.innerHeight;
+                    camera.updateProjectionMatrix();
                     renderer.setSize(window.innerWidth, window.innerHeight);
-                    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                }, 100);
+            });
+        })();
+    </script>
 
-                    // ── BRANDED ENERGY GRID ──
-                    const gridGroup = new THREE.Group();
-                    scene.add(gridGroup);
+    <!-- ═══════════════════════════════════════════ -->
+    <!--  INTERACTION JS (PRESERVED DEMO LOGIC)      -->
+    <!-- ═══════════════════════════════════════════ -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Mobile Menu Toggle
+            const mobileToggle = document.getElementById('mobile-toggle');
+            const mobileMenu = document.getElementById('mobile-menu');
 
-                    const width = 24;
-                    const height = 14;
-                    const segmentsX = 24;
-                    const segmentsY = 14;
+            if (mobileToggle && mobileMenu) {
+                mobileToggle.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    mobileMenu.classList.toggle('active');
+                });
 
-                    const geometry = new THREE.PlaneGeometry(width, height, segmentsX, segmentsY);
-                    const initialPositions = geometry.attributes.position.array.slice();
-
-                    // Grid Lines (Digital Blue)
-                    const wireframe = new THREE.WireframeGeometry(geometry);
-                    const lineMat = new THREE.LineBasicMaterial({
-                        color: 0x3b82f6,
-                        transparent: true,
-                        opacity: 0.15,
-                        blending: THREE.AdditiveBlending
-                    });
-                    const gridLines = new THREE.LineSegments(wireframe, lineMat);
-                    gridGroup.add(gridLines);
-
-                    // Pixelated Nodes (Square Points)
-                    const pointsMat = new THREE.PointsMaterial({
-                        color: 0x6366f1,
-                        size: 0.12,
-                        transparent: true,
-                        opacity: 0.7,
-                        sizeAttenuation: true,
-                        blending: THREE.AdditiveBlending
-                    });
-                    const gridPoints = new THREE.Points(geometry, pointsMat);
-                    gridGroup.add(gridPoints);
-
-                    // ── EXPLICIT QR FINDING PATTERNS ──
-                    const finderGroup = new THREE.Group();
-                    scene.add(finderGroup);
-
-                    function createFinder(x, y, size) {
-                        const shape = new THREE.Group();
-
-                        // 1. Outer Frame (Square)
-                        const outerGeo = new THREE.EdgesGeometry(new THREE.PlaneGeometry(size, size));
-                        const outerLines = new THREE.LineSegments(outerGeo, new THREE.LineBasicMaterial({ color: 0x3b82f6, transparent: true, opacity: 0.6 }));
-                        shape.add(outerLines);
-
-                        // 2. Middle Frame (Thicker outline)
-                        const midGeo = new THREE.EdgesGeometry(new THREE.PlaneGeometry(size * 0.75, size * 0.75));
-                        const midLines = new THREE.LineSegments(midGeo, new THREE.LineBasicMaterial({ color: 0x6366f1, transparent: true, opacity: 0.4 }));
-                        shape.add(midLines);
-
-                        // 3. Inner Solid Module
-                        const innerGeo = new THREE.PlaneGeometry(size * 0.45, size * 0.45);
-                        const innerMat = new THREE.MeshBasicMaterial({ color: 0x6366f1, transparent: true, opacity: 0.3, side: THREE.DoubleSide });
-                        const inner = new THREE.Mesh(innerGeo, innerMat);
-                        shape.add(inner);
-
-                        shape.position.set(x, y, 1);
-                        return shape;
-                    }
-
-                    // Strategic placement (Corner anchors logic)
-                    const f1 = createFinder(-11, 6, 3);
-                    const f2 = createFinder(11, 6, 3);
-                    const f3 = createFinder(-11, -6, 3);
-                    finderGroup.add(f1, f2, f3);
-
-                    // ── QR MODULE CLUSTERS (Data Segments) ──
-                    const clusterGroup = new THREE.Group();
-                    scene.add(clusterGroup);
-
-                    function createQRCluster(x, y, z) {
-                        const cluster = new THREE.Group();
-                        const boxGeo = new THREE.BoxGeometry(0.15, 0.15, 0.05);
-                        for (let i = 0; i < 3; i++) {
-                            for (let j = 0; j < 3; j++) {
-                                if (Math.random() > 0.4) {
-                                    const mat = new THREE.MeshBasicMaterial({ color: 0x3b82f6, transparent: true, opacity: 0.2 });
-                                    const box = new THREE.Mesh(boxGeo, mat);
-                                    box.position.set(i * 0.2, j * 0.2, 0);
-                                    cluster.add(box);
-                                }
-                            }
-                        }
-                        cluster.position.set(x, y, z);
-                        cluster.userData = { speed: 0.005 + Math.random() * 0.01 };
-                        return cluster;
-                    }
-
-                    const clusters = [];
-                    for (let i = 0; i < 20; i++) {
-                        const c = createQRCluster((Math.random() - 0.5) * 30, (Math.random() - 0.5) * 20, (Math.random() - 0.5) * 10);
-                        clusterGroup.add(c);
-                        clusters.push(c);
-                    }
-
-                    // ── BACKGROUND DATA DUST (Floating Modules) ──
-                    const dCount = 100;
-                    const dataModules = new THREE.Group();
-                    scene.add(dataModules);
-
-                    const boxGeoSmall = new THREE.BoxGeometry(0.08, 0.08, 0.08);
-                    const modulePool = [];
-
-                    for (let i = 0; i < dCount; i++) {
-                        const mat = new THREE.MeshBasicMaterial({
-                            color: Math.random() > 0.5 ? 0x3b82f6 : 0x6366f1,
-                            transparent: true,
-                            opacity: 0.1
-                        });
-                        const box = new THREE.Mesh(boxGeoSmall, mat);
-                        box.position.set((Math.random() - 0.5) * 40, (Math.random() - 0.5) * 30, (Math.random() - 0.5) * 15);
-                        box.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
-                        box.userData = { speed: 0.005, pulse: Math.random() * Math.PI };
-                        dataModules.add(box);
-                        modulePool.push(box);
-                    }
-
-                    // Glowing Ambient Light
-                    const light1 = new THREE.PointLight(0x3b82f6, 2, 25);
-                    scene.add(light1);
-                    const light2 = new THREE.PointLight(0x6366f1, 2, 25);
-                    scene.add(light2);
-
-                    // ── CINEMATIC SCANNER BEAM ──
-                    const beamGroup = new THREE.Group();
-                    scene.add(beamGroup);
-
-                    const beamWidth = 30;
-                    const beamGeo = new THREE.PlaneGeometry(beamWidth, 0.05);
-                    const beamMat = new THREE.MeshBasicMaterial({
-                        color: 0x6366f1,
-                        transparent: true,
-                        opacity: 0.8,
-                        blending: THREE.AdditiveBlending,
-                        side: THREE.DoubleSide
-                    });
-                    const beam = new THREE.Mesh(beamGeo, beamMat);
-                    beamGroup.add(beam);
-
-                    // Add beam glow
-                    const beamGlowGeo = new THREE.PlaneGeometry(beamWidth, 0.4);
-                    const beamGlowMat = new THREE.MeshBasicMaterial({
-                        color: 0x3b82f6,
-                        transparent: true,
-                        opacity: 0.15,
-                        blending: THREE.AdditiveBlending,
-                        side: THREE.DoubleSide
-                    });
-                    const beamGlow = new THREE.Mesh(beamGlowGeo, beamGlowMat);
-                    beamGroup.add(beamGlow);
-
-                    let mouseX = 0, mouseY = 0;
-                    window.addEventListener('mousemove', (e) => {
-                        mouseX = (e.clientX / window.innerWidth - 0.5);
-                        mouseY = (e.clientY / window.innerHeight - 0.5);
-                    });
-
-                    const clock = new THREE.Clock();
-                    function animate() {
-                        requestAnimationFrame(animate);
-                        const t = clock.getElapsedTime();
-
-                        // Animate Scanner Beam
-                        const beamY = 8 - (t * 4 % 16); // Sweep from 8 to -8
-                        beamGroup.position.y = beamY;
-                        beamMat.opacity = 0.4 + Math.abs(Math.sin(t * 2)) * 0.4;
-                        beamGlowMat.opacity = 0.1 + Math.abs(Math.sin(t * 2)) * 0.1;
-
-                        // Wave animation for the grid
-                        const posAttr = geometry.attributes.position;
-                        for (let i = 0; i < posAttr.count; i++) {
-                            const x = initialPositions[i * 3];
-                            const y = initialPositions[i * 3 + 1];
-                            const z = Math.sin(x * 0.3 + t * 0.6) * 0.5 +
-                                Math.cos(y * 0.4 + t * 0.4) * 0.5;
-                            posAttr.setZ(i, z);
-                        }
-                        posAttr.needsUpdate = true;
-
-                        gridLines.geometry.dispose();
-                        gridLines.geometry = new THREE.WireframeGeometry(geometry);
-
-                        // Animate QR Clusters
-                        clusters.forEach(c => {
-                            c.rotation.y += c.userData.speed;
-                            c.position.y += Math.sin(t * 0.5 + c.position.x) * 0.005;
-
-                            // Highlight cluster if beam is near
-                            const dist = Math.abs(c.position.y - beamY);
-                            if (dist < 0.5) {
-                                c.children.forEach(child => child.material.opacity = 0.6);
-                            } else {
-                                c.children.forEach(child => child.material.opacity = 0.2);
-                            }
-                        });
-
-                        // Animate Data Modules
-                        modulePool.forEach(box => {
-                            box.rotation.y += box.userData.speed;
-                            box.material.opacity = 0.05 + Math.abs(Math.sin(t + box.userData.pulse)) * 0.2;
-                            box.position.y += Math.sin(t + box.userData.pulse) * 0.002;
-                        });
-
-                        // Sync Finder Group with Grid movement
-                        finderGroup.rotation.x = -0.1 + mouseY * 0.05;
-                        finderGroup.rotation.y = mouseX * 0.05;
-                        finderGroup.position.z = Math.sin(t * 0.3) * 0.3;
-
-                        // Subtle parallax & drift
-                        gridGroup.rotation.x = -0.3 + mouseY * 0.1;
-                        gridGroup.rotation.y = mouseX * 0.1;
-
-                        // Pulse lights
-                        light1.position.set(Math.sin(t * 0.3) * 12, Math.cos(t * 0.5) * 7, 6);
-                        light2.position.set(Math.cos(t * 0.4) * 12, Math.sin(t * 0.6) * 7, 6);
-
-                        camera.position.x += (mouseX * 5 - camera.position.x) * 0.05;
-                        camera.position.y += (-mouseY * 5 - camera.position.y) * 0.05;
-                        camera.lookAt(0, 0, 0);
-
-                        renderer.render(scene, camera);
-                    }
-                    animate();
-
-                    window.addEventListener('resize', () => {
-                        camera.aspect = window.innerWidth / window.innerHeight;
-                        camera.updateProjectionMatrix();
-                        renderer.setSize(window.innerWidth, window.innerHeight);
-                    });
-                })();
-            </script>
-
-            <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
-            <!--  INTERACTION JS                             -->
-            <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
-            <script>
-                document.addEventListener('DOMContentLoaded', () => {
-                    const helmetCard = document.getElementById('helmet-card');
-                    const scanOverlay = document.getElementById('scan-overlay');
-                    const closeScan = document.getElementById('close-scan');
-
-                    // Helmet click â†’ show scan modal with scanning animation
-                    helmetCard.addEventListener('click', () => {
-                        // Reset to scanning state
-                        const scanning = document.getElementById('scan-state-scanning');
-                        const contacts = document.getElementById('scan-state-contacts');
-                        const beam = document.getElementById('scan-beam');
-                        scanning.style.display = 'block';
-                        scanning.style.opacity = '1';
-                        contacts.style.display = 'none';
-                        contacts.style.opacity = '0';
-
-                        // Show overlay
-                        scanOverlay.classList.add('active');
-
-                        // Animate beam: bounce topâ†’bottom 3 times over 2.1s
-                        let beamPos = 4;
-                        let dir = 1;
-                        const beamMax = 72;
-                        const beamInterval = setInterval(() => {
-                            beamPos += dir * 2.5;
-                            if (beamPos >= beamMax) dir = -1;
-                            if (beamPos <= 4) dir = 1;
-                            beam.style.top = beamPos + 'px';
-                        }, 16);
-
-                        // After 2.2s â†’ switch to contacts
-                        setTimeout(() => {
-                            clearInterval(beamInterval);
-                            // Fade out scanning
-                            scanning.style.transition = 'opacity 0.3s';
-                            scanning.style.opacity = '0';
-                            setTimeout(() => {
-                                scanning.style.display = 'none';
-                                contacts.style.display = 'block';
-                                contacts.style.transition = 'opacity 0.35s';
-                                contacts.style.opacity = '0';
-                                requestAnimationFrame(() => {
-                                    requestAnimationFrame(() => { contacts.style.opacity = '1'; });
-                                });
-                            }, 300);
-                        }, 2200);
-                    });
-
-
-                    closeScan.addEventListener('click', () => {
-                        scanOverlay.classList.remove('active');
-                    });
-
-                    scanOverlay.addEventListener('click', (e) => {
-                        if (e.target === scanOverlay) scanOverlay.classList.remove('active');
-                    });
-
-                    // Smooth scroll for anchor links
-                    document.querySelectorAll('a[href^="#"]').forEach(a => {
-                        a.addEventListener('click', e => {
-                            e.preventDefault();
-                            document.querySelector(a.getAttribute('href'))?.scrollIntoView({ behavior: 'smooth' });
-                        });
-                    });
-
-                    // GSAP scroll animations
-                    gsap.registerPlugin(ScrollTrigger);
-
-                    gsap.from('.helmet-card', {
-                        scrollTrigger: { trigger: '#protocol-experience', start: 'top 80%' },
-                        x: -60, opacity: 0, duration: 1, ease: 'power3.out'
-                    });
-                    gsap.from('.narrative-step', {
-                        scrollTrigger: { trigger: '#protocol-experience', start: 'top 80%' },
-                        y: 40, opacity: 0, duration: 0.8, stagger: 0.2, ease: 'power3.out'
-                    });
-                    gsap.from('.feat-card', {
-                        scrollTrigger: { trigger: '#features', start: 'top 80%' },
-                        y: 40, opacity: 0, duration: 0.7, stagger: 0.1, ease: 'power3.out'
-                    });
-                    gsap.from('#cta h2, #cta p, #cta a', {
-                        scrollTrigger: { trigger: '#cta', start: 'top 80%' },
-                        y: 30, opacity: 0, duration: 0.8, stagger: 0.15, ease: 'power3.out'
+                document.querySelectorAll('.mobile-menu-link').forEach(link => {
+                    link.addEventListener('click', () => {
+                        mobileMenu.classList.remove('active');
                     });
                 });
-            </script>
 
-            <!-- ═══════════════════════════════════════════ -->
-            <!--  FOOTER                                     -->
-            <!-- ═══════════════════════════════════════════ -->
-            <footer
-                style="background:#000; border-top:1px solid rgba(255,255,255,0.05); padding:3.5rem 2rem 2rem; position:relative; overflow:hidden;">
+                document.addEventListener('click', (e) => {
+                    if (!mobileMenu.contains(e.target) && !mobileToggle.contains(e.target)) {
+                        mobileMenu.classList.remove('active');
+                    }
+                });
+            }
 
-                <!-- Faded extended background text -->
-                <div
-                    style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; overflow:hidden;">
-                    <span
-                        style="font-size:clamp(5rem,14vw,11rem); font-weight:900; letter-spacing:-0.04em; color:rgba(255,255,255,0.025); white-space:nowrap; user-select:none; line-height:1;">TAGIFY</span>
-                </div>
+            // FAQ Accordion
+            document.querySelectorAll('.faq-item').forEach(item => {
+                const question = item.querySelector('.faq-question');
+                if (question) {
+                    question.addEventListener('click', () => {
+                        const isOpen = item.classList.contains('open');
+                        document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+                        if (!isOpen) {
+                            item.classList.add('open');
+                        }
+                    });
+                }
+            });
 
-                <div style="max-width:1100px; margin:0 auto; position:relative; z-index:1;">
+            // ── PRESERVED DEMO SCAN INTERACTION ──
+            const helmetCard = document.getElementById('helmet-card');
+            const scanOverlay = document.getElementById('scan-overlay');
+            const closeScan = document.getElementById('close-scan');
 
-                    <!-- Top row -->
-                    <div
-                        style="display:flex; flex-wrap:wrap; gap:2.5rem; justify-content:space-between; align-items:flex-start; margin-bottom:3rem;">
+            if (helmetCard && scanOverlay && closeScan) {
+                helmetCard.addEventListener('click', () => {
+                    // Reset to scanning state
+                    const scanning = document.getElementById('scan-state-scanning');
+                    const contacts = document.getElementById('scan-state-contacts');
+                    const beam = document.getElementById('scan-beam');
 
-                        <!-- Brand -->
-                        <div style="flex:1; min-width:220px;">
-                            <div
-                                style="font-size:1.5rem; font-weight:900; letter-spacing:-0.03em; background:linear-gradient(90deg,#fff 0%,rgba(255,255,255,0.45) 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; margin-bottom:0.75rem;">
-                                Tagify</div>
-                            <p
-                                style="color:rgba(255,255,255,0.3); font-size:0.85rem; line-height:1.7; max-width:260px;">
-                                QR-powered emergency identity for everyone. Your safety, always one scan away.</p>
-                        </div>
+                    scanning.style.display = 'block';
+                    scanning.style.opacity = '1';
+                    contacts.style.display = 'none';
+                    contacts.style.opacity = '0';
 
-                        <!-- Links -->
-                        <div style="display:flex; gap:4rem; flex-wrap:wrap;">
-                            <div>
-                                <div
-                                    style="font-size:0.65rem; font-weight:700; letter-spacing:0.15em; text-transform:uppercase; color:rgba(255,255,255,0.2); margin-bottom:1rem;">
-                                    Product</div>
-                                <div style="display:flex; flex-direction:column; gap:0.6rem;">
-                                    <a href="/generate.html"
-                                        style="color:rgba(255,255,255,0.4); font-size:0.85rem; text-decoration:none; transition:color 0.2s;"
-                                        onmouseover="this.style.color='rgba(255,255,255,0.85)'"
-                                        onmouseout="this.style.color='rgba(255,255,255,0.4)'">Create Tag</a>
-                                    <a href="#protocol-experience"
-                                        style="color:rgba(255,255,255,0.4); font-size:0.85rem; text-decoration:none; transition:color 0.2s;"
-                                        onmouseover="this.style.color='rgba(255,255,255,0.85)'"
-                                        onmouseout="this.style.color='rgba(255,255,255,0.4)'">How It Works</a>
-                                    <a href="#features"
-                                        style="color:rgba(255,255,255,0.4); font-size:0.85rem; text-decoration:none; transition:color 0.2s;"
-                                        onmouseover="this.style.color='rgba(255,255,255,0.85)'"
-                                        onmouseout="this.style.color='rgba(255,255,255,0.4)'">Features</a>
-                                </div>
-                            </div>
-                            <div>
-                                <div
-                                    style="font-size:0.65rem; font-weight:700; letter-spacing:0.15em; text-transform:uppercase; color:rgba(255,255,255,0.2); margin-bottom:1rem;">
-                                    Contact</div>
-                                <div style="display:flex; flex-direction:column; gap:0.6rem;">
-                                    <a href="mailto:heshaikayanro@gmail.com"
-                                        style="color:rgba(255,255,255,0.4); font-size:0.85rem; text-decoration:none; transition:color 0.2s;"
-                                        onmouseover="this.style.color='rgba(255,255,255,0.85)'"
-                                        onmouseout="this.style.color='rgba(255,255,255,0.4)'">heshaikayanro@gmail.com</a>
-                                    <a href="tel:+918694082378"
-                                        style="color:rgba(255,255,255,0.4); font-size:0.85rem; text-decoration:none; transition:color 0.2s;"
-                                        onmouseover="this.style.color='rgba(255,255,255,0.85)'"
-                                        onmouseout="this.style.color='rgba(255,255,255,0.4)'">+91 86940 82378</a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                    // Show overlay
+                    scanOverlay.classList.add('active');
+                    document.body.style.overflow = 'hidden';
 
-                    <!-- Divider -->
-                    <div
-                        style="height:1px; background:linear-gradient(90deg, transparent, rgba(255,255,255,0.07), transparent); margin-bottom:1.5rem;">
-                    </div>
+                    // Animate beam: bounce top -> bottom
+                    let beamPos = 4;
+                    let dir = 1;
+                    const beamMax = 72;
+                    const beamInterval = setInterval(() => {
+                        beamPos += dir * 2.5;
+                        if (beamPos >= beamMax) dir = -1;
+                        if (beamPos <= 4) dir = 1;
+                        if (beam) beam.style.top = beamPos + 'px';
+                    }, 16);
 
-                    <!-- Bottom bar -->
-                    <div
-                        style="display:flex; flex-wrap:wrap; gap:1rem; justify-content:space-between; align-items:center;">
-                        <span style="color:rgba(255,255,255,0.18); font-size:0.78rem;">&copy; 2025 Tagify. All rights
-                            reserved.</span>
-                        <span
-                            style="font-size:0.72rem; color:rgba(255,255,255,0.12); letter-spacing:0.08em; text-transform:uppercase;">Digital
-                            Safety Made Simple</span>
-                    </div>
-                </div>
-            </footer>
+                    // After 2.2s switch to verified contacts
+                    setTimeout(() => {
+                        clearInterval(beamInterval);
+                        scanning.style.transition = 'opacity 0.3s';
+                        scanning.style.opacity = '0';
+                        setTimeout(() => {
+                            scanning.style.display = 'none';
+                            contacts.style.display = 'block';
+                            contacts.style.transition = 'opacity 0.35s';
+                            contacts.style.opacity = '0';
+                            requestAnimationFrame(() => {
+                                requestAnimationFrame(() => {
+                                    contacts.style.opacity = '1';
+                                });
+                            });
+                        }, 300);
+                    }, 2200);
+                });
 
+                function closeModal() {
+                    scanOverlay.classList.remove('active');
+                    document.body.style.overflow = '';
+                }
+
+                closeScan.addEventListener('click', closeModal);
+
+                scanOverlay.addEventListener('click', (e) => {
+                    if (e.target === scanOverlay) closeModal();
+                });
+
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape' && scanOverlay.classList.contains('active')) {
+                        closeModal();
+                    }
+                });
+            }
+
+            // Smooth scroll for internal links
+            document.querySelectorAll('a[href^="#"]').forEach(a => {
+                a.addEventListener('click', e => {
+                    const href = a.getAttribute('href');
+                    if (href && href !== '#' && document.querySelector(href)) {
+                        e.preventDefault();
+                        const target = document.querySelector(href);
+                        const offset = 75;
+                        const targetPos = target.getBoundingClientRect().top + window.pageYOffset - offset;
+                        window.scrollTo({ top: targetPos, behavior: 'smooth' });
+                    }
+                });
+            });
+        });
+    </script>
 </body>
 
 </html>
