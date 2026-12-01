@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description"
+    content="Tagify — Smart QR Identity & Emergency Contact Platform. One scan connects people to your emergency contacts instantly without exposing phone numbers." />
+  <title>Tagify — Smart QR Identity &amp; Emergency Contact Platform</title>
+  <link rel="icon" type="image/svg+xml" href="/images/tagify-logo.svg" />
+  <link rel="stylesheet" href="/css/tagify.css" />
+  <style>
+    /* ── Landing Page Specific Styles ── */
+    .hero-section {
+      background: linear-gradient(180deg, var(--navy) 0%, #152038 100%);
+      color: #FFFFFF;
+      padding: 4.25rem 0 4.75rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 3rem;
+      align-items: center;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(56, 103, 255, 0.16);
+      border: 1px solid rgba(108, 140, 255, 0.35);
+      color: #C7D7FE;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      margin-bottom: 1.25rem;
+    }
+
+    .hero-title {
+      color: #FFFFFF;
+      font-size: clamp(2.15rem, 4.3vw, 3.35rem);
+      font-weight: 800;
+      line-height: 1.12;
+      margin-bottom: 1.15rem;
+      letter-spacing: -0.03em;
+    }
+
+    .hero-title span {
+      color: var(--highlight);
+    }
+
+    .hero-subtitle {
+      color: #CBD5E1;
+      font-size: 1.075rem;
+      line-height: 1.65;
+      max-width: 540px;
+      margin-bottom: 2rem;
+    }
+
+    .hero-ctas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.875rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .hero-cta-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+    }
+
+    .hero-cta-secondary:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .hero-meta-notes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      font-size: 0.84rem;
+      color: #98A2B3;
+    }
+
+    .hero-meta-notes span {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    /* Interactive Demo Widget */
+    .demo-panel {
+      background: var(--navy-2);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 20px;
+      padding: 1.35rem;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.35);
+    }
+
+    .demo-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .demo-pills {
+      display: flex;
+      gap: 0.35rem;
+      background: rgba(16, 24, 40, 0.65);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .demo-pill {
+      background: transparent;
+      border: none;
+      color: #98A2B3;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.38rem 0.7rem;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .demo-pill.active {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .demo-split {
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+      gap: 1rem;
+      align-items: stretch;
+    }
+
+    .demo-qr-card {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .demo-qr-frame {
+      position: relative;
+      width: 150px;
+      height: 150px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px;
+      background: #FFFFFF;
+      margin: 0.5rem 0;
+    }
+
+    .demo-qr-frame img,
+    .demo-qr-frame svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .scan-beam {
+      position: absolute;
+      left: 6px;
+      right: 6px;
+      height: 3px;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+      border-radius: 2px;
+      top: 10px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .demo-qr-frame.scanning .scan-beam {
+      opacity: 1;
+      animation: scanSweep 1.1s ease-in-out infinite alternate;
+    }
+
+    @keyframes scanSweep {
+      from {
+        top: 10px;
+      }
+
+      to {
+        top: 136px;
+      }
+    }
+
+    .demo-phone {
+      background: var(--navy);
+      color: var(--text);
+      border-radius: 16px;
+      border: 2px solid var(--border-strong);
+      padding: 0.95rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .demo-phone-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.5rem;
+    }
+
+    .demo-call-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-muted);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+      text-align: left;
+    }
+
+    .demo-call-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .demo-call-btn.primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .demo-call-btn:not(.primary):hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* Trust Bar */
+    .trust-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.5rem 0;
+    }
+
+    .trust-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.25rem;
+    }
+
+    .trust-cell {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+
+    .trust-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .trust-cell h3 {
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 0.15rem;
+    }
+
+    .trust-cell p {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    /* Sections */
+    .lp-section {
+      padding: 5rem 0;
+    }
+
+    .lp-section-white {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-head {
+      max-width: 640px;
+      margin-bottom: 3rem;
+    }
+
+    .section-head.centered {
+      margin-left: auto;
+      margin-right: auto;
+      text-align: center;
+    }
+
+    .section-kicker {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 0.6rem;
+    }
+
+    .section-title {
+      font-size: clamp(1.65rem, 3vw, 2.25rem);
+      font-weight: 800;
+      margin-bottom: 0.75rem;
+    }
+
+    .section-desc {
+      color: var(--text-secondary);
+      font-size: 1.02rem;
+    }
+
+    /* How it works */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+
+    .step-card {
+      padding: 1.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+
+    .step-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .step-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--navy);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .step-illus {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 120px;
+    }
+
+    /* Features balanced grid */
+    .features-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .feature-spotlight {
+      padding: 2rem;
+      background: var(--navy);
+      color: #FFFFFF;
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.25rem;
+    }
+
+    .feature-spotlight h3 {
+      color: #FFFFFF;
+      font-size: 1.35rem;
+    }
+
+    .feature-spotlight p {
+      color: #CBD5E1;
+      font-size: 0.95rem;
+    }
+
+    .feature-list-panel {
+      padding: 1.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .feature-row {
+      display: flex;
+      gap: 0.9rem;
+      align-items: flex-start;
+    }
+
+    .feature-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .feature-row h4 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 0.15rem;
+    }
+
+    .feature-row p {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .features-subgrid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+    }
+
+    .feature-tile {
+      padding: 1.5rem;
+    }
+
+    .feature-tile h4 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin: 0.75rem 0 0.35rem;
+    }
+
+    .feature-tile p {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    /* About & Contact */
+    .split-section {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2.5rem;
+      align-items: start;
+    }
+
+    .about-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      margin-top: 1.25rem;
+    }
+
+    .about-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      font-size: 0.93rem;
+      color: var(--text);
+    }
+
+    .about-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--success-soft);
+      color: var(--success);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    /* FAQ Accordion */
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+    }
+
+    .faq-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      overflow: hidden;
+    }
+
+    .faq-trigger {
+      width: 100%;
+      background: none;
+      border: none;
+      padding: 1rem 1.25rem;
+      text-align: left;
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .faq-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 240ms ease;
+    }
+
+    .faq-item.open .faq-body {
+      max-height: 220px;
+    }
+
+    .faq-body p {
+      padding: 0 1.25rem 1rem;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    @media (max-width: 960px) {
+
+      .hero-grid,
+      .split-section,
+      .features-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .trust-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .steps-grid,
+      .features-subgrid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+
+      .demo-split,
+      .trust-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-section {
+        padding: 3rem 0 3.5rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Sticky Navigation -->
+  <header class="tg-nav">
+    <nav class="tg-nav-inner" aria-label="Primary navigation">
+      <a href="#hero" class="tg-brand">
+        <span class="tg-brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#ffffff">
+            <rect x="3" y="3" width="6" height="6" rx="1.2" />
+            <rect x="15" y="3" width="6" height="6" rx="1.2" />
+            <rect x="3" y="15" width="6" height="6" rx="1.2" />
+            <rect x="14" y="14" width="3" height="3" rx="0.6" />
+            <path d="M20 14v6h-6" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+              fill="none" />
+          </svg>
+        </span>
+        <span>Tagify</span>
+      </a>
+
+      <ul class="tg-nav-links" id="nav-scroll-links">
+        <li><a href="#hero" class="tg-nav-link active" data-section="hero">Home</a></li>
+        <li><a href="#how-it-works" class="tg-nav-link" data-section="how-it-works">How It Works</a></li>
+        <li><a href="#features" class="tg-nav-link" data-section="features">Features</a></li>
+        <li><a href="#about" class="tg-nav-link" data-section="about">About</a></li>
+        <li><a href="#contact" class="tg-nav-link" data-section="contact">Contact</a></li>
+      </ul>
+
+      <div class="tg-nav-actions">
+        <a href="/login" class="tg-btn tg-btn-ghost tg-desktop-only" data-auth="guest">Login</a>
+        <a href="/dashboard" class="tg-btn tg-btn-outline tg-desktop-only" data-auth="user"
+          style="display:none">Dashboard</a>
+        <a href="/generate" class="tg-btn tg-btn-primary tg-desktop-only">Get Started</a>
+        <button type="button" class="tg-mobile-toggle" id="tg-mobile-toggle" aria-label="Toggle navigation menu"
+          aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </nav>
+    <div class="tg-mobile-drawer" id="tg-mobile-drawer">
+      <a href="#hero">Home</a>
+      <a href="#how-it-works">How It Works</a>
+      <a href="#features">Features</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+      <a href="/recover">Recover Tag</a>
+      <a href="/login" data-auth="guest">Login</a>
+      <a href="/dashboard" data-auth="user" style="display:none">Dashboard</a>
+      <a href="/generate" class="tg-btn tg-btn-primary tg-btn-block"
+        style="margin-top:0.5rem;color:#fff;text-align:center;">Get Started Free</a>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- Hero Section -->
+    <section id="hero" class="hero-section">
+      <div class="tg-container hero-grid">
+        <div>
+          <div class="hero-eyebrow">
+            <span class="tg-dot" style="background:#16A36A;"></span>
+            Smart QR Identity &amp; Emergency Contact Platform
+          </div>
+          <h1 class="hero-title">One Scan. <span>The Right Contact.</span> When It Matters.</h1>
+          <p class="hero-subtitle">
+            Tagify connects people to emergency contact information through smart QR codes. Generate your QR code,
+            attach it to your belongings and stay connected when someone needs to reach you.
+          </p>
+          <div class="hero-ctas">
+            <a href="/generate" class="tg-btn tg-btn-primary tg-btn-lg">
+              Generate Your Free QR
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path d="M5 12h14M13 5l7 7-7 7" />
+              </svg>
+            </a>
+            <a href="#how-it-works" class="tg-btn tg-btn-lg hero-cta-secondary">See How It Works</a>
+          </div>
+          <div class="hero-meta-notes">
+            <span>
+              <svg width="15" height="15" fill="none" stroke="#16A36A" stroke-width="2.5" viewBox="0 0 24 24">
+                <path d="M5 13l4 4L19 7" />
+              </svg>
+              No account required to generate
+            </span>
+            <span>
+              <svg width="15" height="15" fill="none" stroke="#16A36A" stroke-width="2.5" viewBox="0 0 24 24">
+                <path d="M5 13l4 4L19 7" />
+              </svg>
+              Phone numbers stay private
+            </span>
+            <span>
+              <svg width="15" height="15" fill="none" stroke="#16A36A" stroke-width="2.5" viewBox="0 0 24 24">
+                <path d="M5 13l4 4L19 7" />
+              </svg>
+              Works with any camera
+            </span>
+          </div>
+        </div>
+
+        <!-- Interactive Branded QR Demonstration -->
+        <div class="demo-panel" aria-label="Interactive Tagify QR demonstration">
+          <div class="demo-topbar">
+            <div class="demo-pills" role="tablist" aria-label="Demo tag category">
+              <button type="button" class="demo-pill active" data-demo="vehicle">Vehicle</button>
+              <button type="button" class="demo-pill" data-demo="helmet">Helmet</button>
+              <button type="button" class="demo-pill" data-demo="luggage">Luggage</button>
+            </div>
+            <button type="button" id="demo-scan-btn" class="tg-btn tg-btn-sm tg-btn-primary">
+              Simulate Scan
+            </button>
+          </div>
+
+          <div class="demo-split">
+            <div class="demo-qr-card">
+              <span class="tg-badge tg-badge-blue" id="demo-card-badge">Vehicle Sticker</span>
+              <div class="demo-qr-frame" id="demo-qr-frame">
+                <div id="demo-qr-holder">
+                  <div class="tg-skeleton" style="width:100%;height:136px;"></div>
+                </div>
+                <div class="scan-beam"></div>
+              </div>
+              <div>
+                <div style="font-size:0.78rem;font-weight:700;color:var(--text);" id="demo-qr-caption">Scan to test live
+                  QR</div>
+                <div style="font-size:0.7rem;color:var(--text-secondary);">Actual branded Tagify QR</div>
+              </div>
+            </div>
+
+            <div class="demo-phone" aria-live="polite">
+              <div class="demo-phone-head">
+                <span>TAGIFY EMERGENCY</span>
+                <span class="tg-badge tg-badge-success"><span class="tg-dot"></span> ACTIVE</span>
+              </div>
+              <div>
+                <div style="font-size:0.72rem;font-weight:600;color:var(--highlight);" id="demo-profile-cat">Front
+                  Windshield</div>
+                <div style="font-size:1.05rem;font-weight:800;color:#FFFFFF;" id="demo-profile-title">MH 02 CD 1234
+                </div>
+                <div style="font-size:0.8rem;color:var(--text-secondary);">Owner: <strong id="demo-profile-owner"
+                    style="color:var(--text);">Alex Morgan</strong></div>
+              </div>
+              <button type="button" class="demo-call-btn primary" data-demo-call="Primary Contact">
+                <span>CALL PRIMARY CONTACT</span>
+                <span>&rarr;</span>
+              </button>
+              <button type="button" class="demo-call-btn" data-demo-call="Backup Contact 1">
+                <span>CALL BACKUP CONTACT</span>
+                <span>&rarr;</span>
+              </button>
+              <div style="font-size:0.7rem;color:var(--text-secondary);text-align:center;margin-top:auto;">
+                Calls route securely via proxy — raw numbers are never printed on screen.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Trust Indicators -->
+    <section class="trust-bar" aria-label="Platform highlights">
+      <div class="tg-container trust-grid">
+        <div class="trust-cell">
+          <div class="trust-icon">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+            </svg>
+          </div>
+          <div>
+            <h3>Quick QR Generation</h3>
+            <p>Create a branded QR tag and printable card in under a minute.</p>
+          </div>
+        </div>
+        <div class="trust-cell">
+          <div class="trust-icon">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3" />
+            </svg>
+          </div>
+          <div>
+            <h3>No Login to Scan</h3>
+            <p>First responders and passersby reach contacts with zero barriers.</p>
+          </div>
+        </div>
+        <div class="trust-cell">
+          <div class="trust-icon">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path
+                d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z" />
+            </svg>
+          </div>
+          <div>
+            <h3>Emergency Contact Access</h3>
+            <p>Tap-to-call primary and backup contacts directly in the dialer.</p>
+          </div>
+        </div>
+        <div class="trust-cell">
+          <div class="trust-icon">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M12 20h9M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z" />
+            </svg>
+          </div>
+          <div>
+            <h3>Easy Profile Management</h3>
+            <p>Update numbers, toggle status, or manage all tags from one dashboard.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works -->
+    <section id="how-it-works" class="lp-section">
+      <div class="tg-container">
+        <div class="section-head centered tg-reveal">
+          <span class="section-kicker">How It Works</span>
+          <h2 class="section-title">Protected in three simple steps</h2>
+          <p class="section-desc">Built so anyone can set up a safety tag immediately and stay reachable without
+            compromising personal phone privacy.</p>
+        </div>
+
+        <div class="steps-grid">
+          <article class="tg-card step-card tg-reveal">
+            <div class="step-illus">
+              <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
+                <rect x="12" y="10" width="56" height="60" rx="10" fill="#FFFFFF" stroke="#D0D5DD" stroke-width="2" />
+                <rect x="20" y="20" width="24" height="5" rx="2.5" fill="#101828" />
+                <rect x="20" y="31" width="40" height="8" rx="4" fill="#EEF3FF" stroke="#3867FF" stroke-width="1.5" />
+                <rect x="20" y="44" width="40" height="8" rx="4" fill="#F2F4F8" />
+                <rect x="20" y="57" width="28" height="6" rx="3" fill="#3867FF" />
+              </svg>
+            </div>
+            <span class="step-num">1</span>
+            <h3>Create Your QR</h3>
+            <p style="color:var(--text-secondary);font-size:0.92rem;">Enter your emergency contact information and
+              generate your QR code—as a guest or with an optional account.</p>
+          </article>
+
+          <article class="tg-card step-card tg-reveal">
+            <div class="step-illus">
+              <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
+                <rect x="16" y="12" width="48" height="56" rx="10" fill="#101828" />
+                <rect x="24" y="20" width="32" height="32" rx="6" fill="#FFFFFF" />
+                <rect x="28" y="24" width="9" height="9" rx="1.5" fill="#101828" />
+                <rect x="43" y="24" width="9" height="9" rx="1.5" fill="#101828" />
+                <rect x="28" y="39" width="9" height="9" rx="1.5" fill="#101828" />
+                <rect x="36" y="32" width="8" height="8" rx="2" fill="#3867FF" />
+                <rect x="26" y="57" width="28" height="4" rx="2" fill="#6C8CFF" />
+              </svg>
+            </div>
+            <span class="step-num">2</span>
+            <h3>Attach Your QR</h3>
+            <p style="color:var(--text-secondary);font-size:0.92rem;">Download your branded QR code in PNG, High-Res
+              PNG, SVG, or printable sticker format and place it on your helmet, vehicle, or belongings.</p>
+          </article>
+
+          <article class="tg-card step-card tg-reveal">
+            <div class="step-illus">
+              <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
+                <circle cx="40" cy="40" r="26" fill="#ECFDF3" stroke="#16A36A" stroke-width="2" />
+                <path
+                  d="M47.5 46.2c-1.8 1.8-4.7 1.9-8.8-.2a24.3 24.3 0 01-6.5-6.5c-2.1-4.1-2-7-.2-8.8l1.6-1.6a1.5 1.5 0 012.1 0l3 3a1.5 1.5 0 010 2.1l-1.2 1.2a13.4 13.4 0 004.1 4.1l1.2-1.2a1.5 1.5 0 012.1 0l3 3a1.5 1.5 0 010 2.1l-1.6 1.6z"
+                  fill="#16A36A" />
+              </svg>
+            </div>
+            <span class="step-num">3</span>
+            <h3>Stay Connected</h3>
+            <p style="color:var(--text-secondary);font-size:0.92rem;">When someone scans the QR code, they can
+              immediately view the active profile and access primary or backup emergency call buttons.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="lp-section lp-section-white">
+      <div class="tg-container">
+        <div class="section-head tg-reveal">
+          <span class="section-kicker">Features</span>
+          <h2 class="section-title">Everything needed for smart emergency identity</h2>
+          <p class="section-desc">Designed for individual drivers, riders, families, and travelers who want complete
+            control over how they are reached.</p>
+        </div>
+
+        <div class="features-layout tg-reveal">
+          <div class="feature-spotlight">
+            <div>
+              <span class="tg-badge" style="background:rgba(56,103,255,0.22);color:#C7D7FE;margin-bottom:1rem;">Flexible
+                Ownership</span>
+              <h3>Guest QR Generation &amp; Optional Customer Accounts</h3>
+              <p style="margin-top:0.75rem;">Generate QR tags immediately without creating an account using a
+                cryptographic private management link. Want centralized management later? Register optionally and claim
+                your existing guest QR codes anytime.</p>
+            </div>
+            <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+              <a href="/generate" class="tg-btn tg-btn-primary">Generate as Guest</a>
+              <a href="/register" class="tg-btn hero-cta-secondary">Create Free Account</a>
+            </div>
+          </div>
+
+          <div class="tg-card feature-list-panel">
+            <div class="feature-row">
+              <div class="feature-icon">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <rect x="3" y="3" width="7" height="7" />
+                  <rect x="14" y="3" width="7" height="7" />
+                  <rect x="3" y="14" width="7" height="7" />
+                  <path d="M14 14h3v3h-3zM20 14v6h-6" />
+                </svg>
+              </div>
+              <div>
+                <h4>Branded Tagify QR Codes</h4>
+                <p>Error-correction level H QR codes with the Tagify emblem embedded cleanly in PNG, 1200px Hi-Res PNG,
+                  and vector SVG.</p>
+              </div>
+            </div>
+            <div class="feature-row">
+              <div class="feature-icon">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                </svg>
+              </div>
+              <div>
+                <h4>Emergency Contact Access</h4>
+                <p>One-tap primary and backup call buttons open the scanner's phone dialer without exposing raw phone
+                  numbers in public JSON responses.</p>
+              </div>
+            </div>
+            <div class="feature-row">
+              <div class="feature-icon">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M18.36 6.64a9 9 0 11-12.73 0M12 2v10" />
+                </svg>
+              </div>
+              <div>
+                <h4>QR Activation &amp; Deactivation</h4>
+                <p>Pause any QR tag in one click when traveling or selling a vehicle. Inactive QR codes hide all
+                  emergency calling options.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="features-subgrid tg-reveal">
+          <div class="tg-card feature-tile">
+            <div class="feature-icon">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+              </svg>
+            </div>
+            <h4>Instant QR Generation</h4>
+            <p>Live form validation and instant token generation give you a working public profile and printable card
+              right away.</p>
+          </div>
+
+          <div class="tg-card feature-tile">
+            <div class="feature-icon">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
+                <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
+              </svg>
+            </div>
+            <h4>QR Profile Management</h4>
+            <p>Edit owner details, vehicle plates, and backup phone numbers anytime—your printed QR code URL never
+              breaks or changes.</p>
+          </div>
+
+          <div class="tg-card feature-tile">
+            <div class="feature-icon">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M18 20V10M12 20V4M6 20v-6" />
+              </svg>
+            </div>
+            <h4>Scan Analytics &amp; Multiple Categories</h4>
+            <p>Track daily/monthly scan counts and device categories across Vehicle, Helmet, Luggage, Keychain, and
+              Medical tags.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- About & FAQ -->
+    <section id="about" class="lp-section">
+      <div class="tg-container split-section">
+        <div class="tg-reveal">
+          <span class="section-kicker">About Tagify</span>
+          <h2 class="section-title">Practical safety without forcing accounts or compromising privacy</h2>
+          <p class="section-desc">
+            Whether a vehicle is parked awkwardly, a helmet is left behind, or an emergency occurs on the road, reaching
+            the right contact quickly matters. Tagify bridges physical belongings to safe digital contact routing.
+          </p>
+          <ul class="about-list">
+            <li>
+              <span class="about-check">&#10003;</span>
+              <span><strong>SHA-256 hashed private keys:</strong> Guest management tokens and offline recovery codes are
+                never stored in plaintext.</span>
+            </li>
+            <li>
+              <span class="about-check">&#10003;</span>
+              <span><strong>Zero scanner friction:</strong> Any smartphone camera opens the emergency profile
+                immediately without app installs or sign-in.</span>
+            </li>
+            <li>
+              <span class="about-check">&#10003;</span>
+              <span><strong>Privacy-preserving scan metrics:</strong> Records scan timestamps and device category
+                only—no GPS or invasive tracking.</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="tg-reveal">
+          <h3 style="font-size:1.25rem;font-weight:700;">Frequently Asked Questions</h3>
+          <div class="faq-list">
+            <div class="faq-item open">
+              <button type="button" class="faq-trigger" aria-expanded="true">
+                <span>Do I need to create an account to generate a QR code?</span>
+                <span>+</span>
+              </button>
+              <div class="faq-body">
+                <p>No. You can generate a QR tag immediately as a guest. You will receive a private management link and
+                  an offline recovery code. Creating an account is strictly optional if you want one dashboard for
+                  multiple QRs.</p>
+              </div>
+            </div>
+            <div class="faq-item">
+              <button type="button" class="faq-trigger" aria-expanded="false">
+                <span>Will editing my phone number change my printed QR code?</span>
+                <span>+</span>
+              </button>
+              <div class="faq-body">
+                <p>No. Your public QR token stays fixed forever. Updating contact numbers or vehicle details takes
+                  effect immediately without reprinting your sticker.</p>
+              </div>
+            </div>
+            <div class="faq-item">
+              <button type="button" class="faq-trigger" aria-expanded="false">
+                <span>Can I link a guest QR to an account later?</span>
+                <span>+</span>
+              </button>
+              <div class="faq-body">
+                <p>Yes. Log in to your Customer Dashboard, open <strong>Claim Guest QR</strong>, and verify ownership
+                  with your private management link or recovery code.</p>
+              </div>
+            </div>
+            <div class="faq-item">
+              <button type="button" class="faq-trigger" aria-expanded="false">
+                <span>Are my phone numbers shown publicly when scanned?</span>
+                <span>+</span>
+              </button>
+              <div class="faq-body">
+                <p>Public profile responses omit raw phone numbers. Scanners tap call buttons that route securely to
+                  your device dialer only while your tag is active.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact & Support -->
+    <section id="contact" class="lp-section lp-section-white">
+      <div class="tg-container split-section">
+        <div class="tg-reveal">
+          <span class="section-kicker">Support &amp; Contact</span>
+          <h2 class="section-title">Need help with a tag or account?</h2>
+          <p class="section-desc" style="margin-bottom:1.5rem;">
+            Send a message through our support form or use our self-service tools below to recover a lost management
+            link.
+          </p>
+          <div class="tg-card tg-card-pad" style="background:var(--bg);">
+            <h3 style="font-size:1rem;margin-bottom:0.5rem;">Self-Service Tools</h3>
+            <p style="font-size:0.875rem;color:var(--text-secondary);margin-bottom:1rem;">
+              Lost your guest management URL? Recover access immediately with your offline recovery code or alert email.
+            </p>
+            <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+              <a href="/recover" class="tg-btn tg-btn-outline tg-btn-sm">Recover Guest Tag</a>
+              <a href="/reset-password" class="tg-btn tg-btn-outline tg-btn-sm">Reset Account Password</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="tg-card tg-card-pad tg-reveal">
+          <h3 style="font-size:1.15rem;margin-bottom:1rem;">Send a Support Message</h3>
+          <div id="support-alert" class="tg-alert" role="alert"></div>
+          <form id="support-form" novalidate>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+              <div class="tg-field">
+                <label class="tg-label" for="sup-name">Your Name</label>
+                <input class="tg-input" type="text" id="sup-name" required maxlength="100" placeholder="Full name" />
+              </div>
+              <div class="tg-field">
+                <label class="tg-label" for="sup-email">Email Address</label>
+                <input class="tg-input" type="email" id="sup-email" required maxlength="120"
+                  placeholder="you@example.com" />
+              </div>
+            </div>
+            <div class="tg-field">
+              <label class="tg-label" for="sup-subject">Subject</label>
+              <input class="tg-input" type="text" id="sup-subject" required maxlength="150"
+                placeholder="How can we help?" />
+            </div>
+            <div class="tg-field">
+              <label class="tg-label" for="sup-message">Message</label>
+              <textarea class="tg-textarea" id="sup-message" rows="4" required maxlength="2000"
+                placeholder="Describe your question or issue..."></textarea>
+            </div>
+            <button type="submit" id="sup-submit" class="tg-btn tg-btn-primary">Send Message</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Professional Footer -->
+  <footer class="tg-footer">
+    <div class="tg-container">
+      <div class="tg-footer-grid">
+        <div>
+          <a href="#hero" class="tg-brand tg-brand-light" style="margin-bottom:0.85rem;">
+            <span class="tg-brand-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="#ffffff">
+                <rect x="3" y="3" width="6" height="6" rx="1.2" />
+                <rect x="15" y="3" width="6" height="6" rx="1.2" />
+                <rect x="3" y="15" width="6" height="6" rx="1.2" />
+                <rect x="14" y="14" width="3" height="3" rx="0.6" />
+                <path d="M20 14v6h-6" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                  fill="none" />
+              </svg>
+            </span>
+            <span>Tagify</span>
+          </a>
+          <p style="font-size:0.875rem;color:#98A2B3;max-width:290px;">
+            Smart QR Identity &amp; Emergency Contact Platform for vehicles, helmets, and personal belongings.
+          </p>
+        </div>
+        <div>
+          <h4>Platform</h4>
+          <ul>
+            <li><a href="#hero">Home</a></li>
+            <li><a href="#how-it-works">How It Works</a></li>
+            <li><a href="#features">Features</a></li>
+            <li><a href="/generate">Generate Free QR</a></li>
+            <li><a href="/recover">Recover Guest Tag</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Accounts</h4>
+          <ul>
+            <li><a href="/login">Customer Login</a></li>
+            <li><a href="/register">Create Account</a></li>
+            <li><a href="/dashboard">Customer Dashboard</a></li>
+            <li><a href="/reset-password">Password Reset</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Legal &amp; Support</h4>
+          <ul>
+            <li><a href="#contact">Help &amp; Support</a></li>
+            <li><button type="button" class="tg-footer-link" data-open-modal="privacy-modal">Privacy Policy</button>
+            </li>
+            <li><button type="button" class="tg-footer-link" data-open-modal="terms-modal">Terms &amp;
+                Conditions</button></li>
+            <li><a href="/admin">Admin Portal</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="tg-footer-bottom">
+        <span>&copy; 2026 Tagify. Smart QR Identity &amp; Emergency Contact Platform.</span>
+        <span>Built for instant, privacy-first emergency reachability.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Demo Call Preview Modal -->
+  <div class="tg-modal-backdrop" id="demo-call-modal" aria-hidden="true" role="dialog" aria-modal="true"
+    aria-labelledby="demo-call-title">
+    <div class="tg-modal">
+      <div class="tg-modal-header">
+        <h3 class="tg-modal-title" id="demo-call-title">Interactive Call Routing</h3>
+        <button type="button" class="tg-modal-close" data-close-modal="demo-call-modal"
+          aria-label="Close modal">&times;</button>
+      </div>
+      <p style="color:var(--text-secondary);font-size:0.92rem;margin-bottom:1rem;" id="demo-call-body"></p>
+      <div class="tg-modal-actions">
+        <button type="button" class="tg-btn tg-btn-outline" data-close-modal="demo-call-modal">Close</button>
+        <a href="/generate" class="tg-btn tg-btn-primary">Create Your Own QR</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Privacy Modal -->
+  <div class="tg-modal-backdrop" id="privacy-modal" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="tg-modal">
+      <div class="tg-modal-header">
+        <h3 class="tg-modal-title">Privacy Policy</h3>
+        <button type="button" class="tg-modal-close" data-close-modal="privacy-modal"
+          aria-label="Close">&times;</button>
+      </div>
+      <p style="font-size:0.9rem;color:var(--text-secondary);line-height:1.65;">
+        Tagify collects only the information you explicitly enter to power your emergency contact QR tag. Private
+        management tokens and recovery codes are stored as SHA-256 hashes. Public profile endpoints never return phone
+        numbers; calls are routed via secure redirect only while a tag is active. Scan analytics log timestamps and
+        general device category without GPS tracking.
+      </p>
+      <div class="tg-modal-actions">
+        <button type="button" class="tg-btn tg-btn-primary" data-close-modal="privacy-modal">Understood</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Terms Modal -->
+  <div class="tg-modal-backdrop" id="terms-modal" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="tg-modal">
+      <div class="tg-modal-header">
+        <h3 class="tg-modal-title">Terms &amp; Conditions</h3>
+        <button type="button" class="tg-modal-close" data-close-modal="terms-modal" aria-label="Close">&times;</button>
+      </div>
+      <p style="font-size:0.9rem;color:var(--text-secondary);line-height:1.65;">
+        You are responsible for keeping your emergency contact numbers accurate and safeguarding your private management
+        link and recovery code. Abusive, deceptive, or unauthorized tags may be deactivated by platform administrators
+        following abuse reports. Tagify is provided as a supplementary contact tool and does not replace local emergency
+        services (e.g., 112 / 911).
+      </p>
+      <div class="tg-modal-actions">
+        <button type="button" class="tg-btn tg-btn-primary" data-close-modal="terms-modal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/tagify-ui.js"></script>
+  <script src="/js/landing.js"></script>
+</body>
+
+</html>

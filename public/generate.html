@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="Generate a branded Tagify smart emergency QR code in seconds. No account required."/>
+  <title>Generate Emergency QR — Tagify</title>
+  <link rel="icon" type="image/svg+xml" href="/images/tagify-logo.svg"/>
+  <link rel="stylesheet" href="/css/tagify.css"/>
+  <style>
+    .gen-header {
+      background: var(--navy);
+      color: #FFFFFF;
+      padding: 2.25rem 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .gen-header h1 {
+      color: #FFFFFF;
+      font-size: clamp(1.55rem, 2.8vw, 2.15rem);
+      margin-bottom: 0.45rem;
+    }
+    .gen-header p {
+      color: #CBD5E1;
+      font-size: 0.96rem;
+      max-width: 620px;
+    }
+    .gen-main {
+      padding: 2.25rem 0 4rem;
+    }
+    .gen-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 1.75rem;
+      align-items: start;
+    }
+    .form-section-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--accent);
+      margin-bottom: 0.9rem;
+      padding-bottom: 0.45rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.875rem;
+    }
+    .preview-sticky {
+      position: sticky;
+      top: 88px;
+    }
+    .preview-card-header {
+      background: var(--navy);
+      color: #FFFFFF;
+      padding: 1rem 1.25rem;
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .preview-qr-box {
+      width: 196px;
+      height: 196px;
+      margin: 1.25rem auto;
+      padding: 10px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+    .preview-qr-box svg, .preview-qr-box img {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .instr-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      margin-top: 1.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+    }
+    .instr-list li {
+      display: flex;
+      gap: 0.5rem;
+      align-items: flex-start;
+    }
+    .char-count {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* Success Panel */
+    .success-grid {
+      display: grid;
+      grid-template-columns: 0.85fr 1.15fr;
+      gap: 1.75rem;
+      align-items: start;
+    }
+    .res-qr-img {
+      width: 220px;
+      height: 220px;
+      display: block;
+      margin: 0 auto;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      padding: 8px;
+      background: #FFFFFF;
+      animation: tgScaleIn 260ms ease;
+    }
+    .dl-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.625rem;
+      margin-top: 1.25rem;
+    }
+    .secret-card {
+      background: rgba(245, 158, 11, 0.10);
+      border: 1px solid rgba(245, 158, 11, 0.30);
+      border-radius: var(--radius-md);
+      padding: 1.1rem;
+      margin-bottom: 1rem;
+    }
+    .copy-row {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+    .copy-row input {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+    }
+    .progress-bar-wrap {
+      height: 4px;
+      background: var(--surface-muted);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 1rem;
+      display: none;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 260ms ease;
+    }
+
+    @media (max-width: 900px) {
+      .gen-grid, .success-grid {
+        grid-template-columns: 1fr;
+      }
+      .preview-sticky {
+        position: static;
+      }
+    }
+    @media (max-width: 560px) {
+      .row-2, .dl-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to form</a>
+
+  <!-- Navbar -->
+  <header class="tg-nav">
+    <nav class="tg-nav-inner" aria-label="Main navigation">
+      <a href="/" class="tg-brand">
+        <span class="tg-brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#ffffff">
+            <rect x="3" y="3" width="6" height="6" rx="1.2"/>
+            <rect x="15" y="3" width="6" height="6" rx="1.2"/>
+            <rect x="3" y="15" width="6" height="6" rx="1.2"/>
+            <rect x="14" y="14" width="3" height="3" rx="0.6"/>
+            <path d="M20 14v6h-6" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          </svg>
+        </span>
+        <span>Tagify</span>
+      </a>
+      <ul class="tg-nav-links">
+        <li><a href="/" class="tg-nav-link">Home</a></li>
+        <li><a href="/#how-it-works" class="tg-nav-link">How It Works</a></li>
+        <li><a href="/recover" class="tg-nav-link">Recover Tag</a></li>
+      </ul>
+      <div class="tg-nav-actions">
+        <a href="/login" class="tg-btn tg-btn-ghost tg-desktop-only" data-auth="guest">Login</a>
+        <a href="/dashboard" class="tg-btn tg-btn-outline tg-desktop-only" data-auth="user" style="display:none">Dashboard</a>
+        <button type="button" class="tg-mobile-toggle" id="tg-mobile-toggle" aria-label="Open menu" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+        </button>
+      </div>
+    </nav>
+    <div class="tg-mobile-drawer" id="tg-mobile-drawer">
+      <a href="/">Home</a>
+      <a href="/recover">Recover Tag</a>
+      <a href="/login" data-auth="guest">Login</a>
+      <a href="/dashboard" data-auth="user" style="display:none">Dashboard</a>
+    </div>
+  </header>
+
+  <section class="gen-header">
+    <div class="tg-container">
+      <span class="tg-badge" style="background:rgba(56,103,255,0.22);color:#C7D7FE;margin-bottom:0.75rem;">
+        <span class="tg-dot" style="background:#16A36A;"></span>
+        No Login Required &bull; Optional Account Linking
+      </span>
+      <h1>Generate Your Smart Emergency QR</h1>
+      <p>Enter emergency contact and asset information below. You get a branded QR sticker plus a private management key.</p>
+    </div>
+  </section>
+
+  <main id="main-content" class="gen-main">
+    <div class="tg-container">
+      <!-- Auth-aware banner -->
+      <div id="auth-context-banner" class="tg-alert tg-alert-info show" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
+        <span id="auth-context-text">Generating as <strong>Guest</strong> — no account needed. Want to manage multiple QR tags centrally?</span>
+        <div style="display:flex;gap:0.5rem;">
+          <a href="/login" class="tg-btn tg-btn-outline tg-btn-sm" data-auth="guest">Login</a>
+          <a href="/register" class="tg-btn tg-btn-primary tg-btn-sm" data-auth="guest">Create Account</a>
+          <a href="/dashboard" class="tg-btn tg-btn-primary tg-btn-sm" data-auth="user" style="display:none">Open Dashboard &rarr;</a>
+        </div>
+      </div>
+
+      <!-- 1. FORM STATE -->
+      <div id="form-section" class="gen-grid">
+        <div class="tg-card tg-card-pad">
+          <div id="form-error-alert" class="tg-alert tg-alert-error" role="alert"></div>
+          <div class="progress-bar-wrap" id="gen-progress"><div class="progress-bar-fill" id="gen-progress-fill"></div></div>
+
+          <form id="register-form" novalidate>
+            <div class="form-section-label">1. Owner &amp; Asset Identity</div>
+            <div class="row-2">
+              <div class="tg-field">
+                <label class="tg-label" for="name">
+                  <span>Owner Name *</span>
+                  <span class="char-count" id="count-name">0/100</span>
+                </label>
+                <input class="tg-input" type="text" id="name" name="name" maxlength="100" required placeholder="e.g. Alex Morgan" autocomplete="name"/>
+                <div class="tg-field-error" id="err-name">Please enter the owner's full name.</div>
+              </div>
+
+              <div class="tg-field">
+                <label class="tg-label" for="vehicle_number">
+                  <span>Vehicle / Asset ID</span>
+                  <span class="tg-optional">Optional</span>
+                </label>
+                <input class="tg-input" type="text" id="vehicle_number" name="vehicle_number" maxlength="50" placeholder="e.g. MH 02 CD 1234" autocomplete="off"/>
+              </div>
+            </div>
+
+            <div class="row-2">
+              <div class="tg-field">
+                <label class="tg-label" for="category">QR Category</label>
+                <select class="tg-select" id="category">
+                  <option value="Vehicle">Vehicle (Car / Bike)</option>
+                  <option value="Helmet">Helmet</option>
+                  <option value="Luggage / Bag">Luggage / Backpack</option>
+                  <option value="Keychain / Personal">Keychain / Personal</option>
+                  <option value="Medical / Other">Medical / Other</option>
+                </select>
+              </div>
+              <div class="tg-field">
+                <label class="tg-label" for="label">
+                  <span>Custom Label / Placement</span>
+                  <span class="tg-optional">Optional</span>
+                </label>
+                <input class="tg-input" type="text" id="label" name="label" maxlength="100" placeholder="e.g. Front Windshield"/>
+              </div>
+            </div>
+
+            <div class="form-section-label" style="margin-top:0.75rem;">2. Emergency Contacts</div>
+            <div class="tg-field">
+              <label class="tg-label" for="phone1">Primary Contact Number *</label>
+              <input class="tg-input" type="tel" id="phone1" name="phone1" maxlength="20" required placeholder="+91 98765 43210" autocomplete="tel"/>
+              <div class="tg-field-error" id="err-phone1">Enter a valid phone number (7–20 digits, e.g. +91 98765 43210).</div>
+              <div class="tg-hint">Protected behind Tagify's call proxy — never exposed in public profile JSON.</div>
+            </div>
+
+            <div class="row-2">
+              <div class="tg-field">
+                <label class="tg-label" for="phone2">
+                  <span>Backup Contact 1</span>
+                  <span class="tg-optional">Optional</span>
+                </label>
+                <input class="tg-input" type="tel" id="phone2" name="phone2" maxlength="20" placeholder="Secondary number" autocomplete="tel"/>
+                <div class="tg-field-error" id="err-phone2">Invalid phone format (7–20 digits).</div>
+              </div>
+              <div class="tg-field">
+                <label class="tg-label" for="phone3">
+                  <span>Backup Contact 2</span>
+                  <span class="tg-optional">Optional</span>
+                </label>
+                <input class="tg-input" type="tel" id="phone3" name="phone3" maxlength="20" placeholder="Family / Friend" autocomplete="tel"/>
+                <div class="tg-field-error" id="err-phone3">Invalid phone format (7–20 digits).</div>
+              </div>
+            </div>
+
+            <div class="form-section-label" style="margin-top:0.75rem;">3. Scan Alerts &amp; Recovery</div>
+            <div class="tg-field">
+              <label class="tg-label" for="email">
+                <span>Alert &amp; Recovery Email</span>
+                <span class="tg-optional">Recommended</span>
+              </label>
+              <input class="tg-input" type="email" id="email" name="email" maxlength="120" placeholder="you@example.com" autocomplete="email"/>
+              <div class="tg-field-error" id="err-email">Please enter a valid email address.</div>
+            </div>
+
+            <label style="display:flex;align-items:flex-start;gap:0.6rem;margin-bottom:1.35rem;cursor:pointer;font-size:0.875rem;color:var(--text-secondary);">
+              <input type="checkbox" id="notify_on_scan" checked style="margin-top:3px;width:16px;height:16px;accent-color:var(--accent);"/>
+              <span><strong style="color:var(--text);">Email scan notifications:</strong> Alert me when someone scans my QR code (rate-limited).</span>
+            </label>
+
+            <div style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:center;">
+              <button type="submit" id="submit-btn" class="tg-btn tg-btn-primary tg-btn-lg" style="flex:1;min-width:220px;">
+                Generate Branded QR Code
+              </button>
+              <button type="button" id="clear-form-btn" class="tg-btn tg-btn-outline tg-btn-lg">Clear Form</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Live Branded QR Preview Column -->
+        <aside class="tg-card preview-sticky" aria-label="Live QR Preview">
+          <div class="preview-card-header">
+            <span style="font-weight:700;font-size:0.9rem;">Live Tag Preview</span>
+            <span class="tg-badge" style="background:rgba(22,163,106,0.2);color:#86EFAC;">Tagify Branded</span>
+          </div>
+          <div class="tg-card-pad" style="text-align:center;">
+            <span class="tg-badge tg-badge-blue" id="prev-category">Vehicle</span>
+            <h2 style="font-size:1.25rem;margin-top:0.55rem;" id="prev-title">Your Vehicle / Tag</h2>
+            <p style="font-size:0.86rem;color:var(--text-secondary);" id="prev-owner">Owner: Your Name</p>
+
+            <div class="preview-qr-box" id="prev-qr-holder">
+              <div class="tg-skeleton" style="width:100%;height:100%;"></div>
+            </div>
+
+            <div style="font-size:0.78rem;color:var(--text-secondary);">
+              Official Tagify logo embedded with Level-H error correction
+            </div>
+
+            <ul class="instr-list" style="text-align:left;">
+              <li><strong style="color:var(--accent);">1.</strong><span>Fill in required name and primary phone number.</span></li>
+              <li><strong style="color:var(--accent);">2.</strong><span>Save your private management link and recovery code after generation.</span></li>
+              <li><strong style="color:var(--accent);">3.</strong><span>Download PNG or SVG, or print directly as a weather-ready card.</span></li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+
+      <!-- 2. SUCCESS STATE -->
+      <div id="result-section" style="display:none;">
+        <div class="tg-alert tg-alert-success show" style="margin-bottom:1.5rem;">
+          <span><strong>QR Code Generated!</strong> Your public scan profile is active immediately.</span>
+        </div>
+
+        <div class="success-grid">
+          <div class="tg-card tg-card-pad" style="text-align:center;">
+            <span class="tg-badge tg-badge-success" style="margin-bottom:1rem;"><span class="tg-dot"></span> ACTIVE QR TAG</span>
+            <img id="res-qr-img" class="res-qr-img" src="" alt="Generated Tagify QR Code"/>
+            <div class="dl-grid">
+              <button type="button" id="btn-dl-png" class="tg-btn tg-btn-primary">Download PNG</button>
+              <button type="button" id="btn-dl-highres" class="tg-btn tg-btn-outline">Hi-Res PNG</button>
+              <button type="button" id="btn-dl-svg" class="tg-btn tg-btn-outline">Download SVG</button>
+              <a id="btn-print-card" href="#" target="_blank" class="tg-btn tg-btn-outline">Print Sticker</a>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:1rem;">
+            <!-- Public URL -->
+            <div class="tg-card tg-card-pad">
+              <h2 style="font-size:1.05rem;margin-bottom:0.35rem;">Public Emergency Profile URL</h2>
+              <p style="font-size:0.84rem;color:var(--text-secondary);">Encoded inside your QR code. Anyone scanning sees only emergency call buttons.</p>
+              <div class="copy-row">
+                <input class="tg-input" type="text" id="public-url-input" readonly/>
+                <button type="button" id="copy-public-btn" class="tg-btn tg-btn-outline">Copy</button>
+                <a id="btn-open-public" href="#" target="_blank" class="tg-btn tg-btn-navy">Open &rarr;</a>
+              </div>
+            </div>
+
+            <!-- Private Management Link & Recovery Code -->
+            <div class="secret-card">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;">
+                <h2 style="font-size:1.05rem;color:#FCD34D;">Private Management Link (Keep Secret)</h2>
+                <span class="tg-badge tg-badge-warning">Owner Only</span>
+              </div>
+              <p style="font-size:0.83rem;color:#CBD5E1;margin-top:0.35rem;">
+                This URL is your private key to edit numbers, pause scans, view analytics, or delete the QR. It is never exposed on the public QR page.
+              </p>
+              <div class="copy-row">
+                <input class="tg-input" type="text" id="manage-url-input" readonly/>
+                <button type="button" id="copy-manage-btn" class="tg-btn tg-btn-navy">Copy</button>
+                <a id="btn-open-manage" href="#" class="tg-btn tg-btn-primary">Manage &rarr;</a>
+              </div>
+
+              <div style="margin-top:0.95rem;padding-top:0.85rem;border-top:1px dashed rgba(245, 158, 11, 0.35);">
+                <div style="font-size:0.78rem;font-weight:700;color:#FCD34D;">Offline Recovery Code</div>
+                <div class="copy-row">
+                  <input class="tg-input" type="text" id="res-recovery-code" readonly style="font-weight:700;letter-spacing:0.06em;"/>
+                  <button type="button" id="copy-code-btn" class="tg-btn tg-btn-outline">Copy Code</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Optional account linking CTA for guests -->
+            <div id="guest-save-prompt" class="tg-card tg-card-pad" style="background:rgba(56,103,255,0.12);border-color:rgba(108,140,255,0.32);">
+              <h3 style="font-size:0.98rem;margin-bottom:0.35rem;">Manage multiple QR codes in one dashboard?</h3>
+              <p style="font-size:0.84rem;color:var(--text-secondary);margin-bottom:0.85rem;">
+                Optionally create a free account and automatically link this QR code to your central dashboard.
+              </p>
+              <div style="display:flex;gap:0.625rem;flex-wrap:wrap;">
+                <a id="btn-claim-register" href="/register" class="tg-btn tg-btn-primary tg-btn-sm">Create Account &amp; Save QR</a>
+                <button type="button" id="btn-reset" class="tg-btn tg-btn-outline tg-btn-sm">Create Another QR</button>
+              </div>
+            </div>
+
+            <div id="user-done-actions" style="display:none;gap:0.625rem;flex-wrap:wrap;">
+              <a href="/dashboard" class="tg-btn tg-btn-primary">Go to My Dashboard &rarr;</a>
+              <button type="button" id="btn-reset-auth" class="tg-btn tg-btn-outline">Create Another QR</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/tagify-ui.js"></script>
+  <script src="/js/generate.js"></script>
+</body>
+</html>
