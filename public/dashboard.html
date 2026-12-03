@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Customer Dashboard — Tagify</title>
+  <link rel="icon" type="image/svg+xml" href="/images/tagify-logo.svg"/>
+  <link rel="stylesheet" href="/css/tagify.css"/>
+  <style>
+    .dash-shell {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 256px 1fr;
+    }
+    /* Sidebar */
+    .dash-sidebar {
+      background: var(--navy);
+      color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      padding: 1.25rem 1rem;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .dash-brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.25rem 0.5rem 1.25rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 1rem;
+    }
+    .dash-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      flex: 1;
+    }
+    .dash-nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: #CBD5E1;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 500;
+      padding: 0.65rem 0.85rem;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: left;
+      transition: background var(--transition), color var(--transition);
+    }
+    .dash-nav-btn:hover {
+      background: rgba(255, 255, 255, 0.07);
+      color: #FFFFFF;
+    }
+    .dash-nav-btn.active {
+      background: var(--accent);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+    .dash-sidebar-foot {
+      padding-top: 1rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .dash-logout-btn {
+      color: #FCA5A5;
+    }
+    .dash-logout-btn:hover {
+      background: rgba(220, 69, 69, 0.16);
+      color: #FFFFFF;
+    }
+
+    /* Main Workspace */
+    .dash-main {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .dash-topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0.85rem 1.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .dash-content {
+      padding: 1.75rem;
+      max-width: 1180px;
+      width: 100%;
+    }
+    .dash-panel { display: none; }
+    .dash-panel.active { display: block; animation: tgFadeIn 160ms ease; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .kpi-card {
+      padding: 1.2rem 1.25rem;
+    }
+    .kpi-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.45rem;
+    }
+    .kpi-value {
+      font-family: var(--font-display);
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: #FFFFFF;
+      line-height: 1.1;
+    }
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-top: 0.3rem;
+    }
+
+    /* Charts & Grids */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.35fr 0.65fr;
+      gap: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+    .chart-box {
+      width: 100%;
+      overflow-x: auto;
+    }
+    .bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 88px 1fr 42px;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.85rem;
+    }
+    .bar-track {
+      height: 8px;
+      background: var(--surface-muted);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+    }
+
+    /* Filter Toolbar */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+    .toolbar-controls {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      flex: 1;
+      max-width: 680px;
+    }
+    .toolbar-controls .tg-input { flex: 1; min-width: 190px; }
+    .toolbar-controls .tg-select { width: auto; min-width: 140px; }
+
+    /* QR Grid & Card */
+    .qr-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 1.15rem;
+    }
+    .qr-card {
+      padding: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.95rem;
+      transition: box-shadow var(--transition), transform var(--transition);
+    }
+    .qr-card:hover {
+      box-shadow: var(--shadow-md);
+    }
+    .qr-head {
+      display: flex;
+      gap: 0.95rem;
+      align-items: flex-start;
+    }
+    .qr-thumb {
+      width: 72px;
+      height: 72px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      padding: 4px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .qr-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+    }
+    .dl-dropdown {
+      position: relative;
+      display: inline-block;
+    }
+    .dl-menu {
+      position: absolute;
+      bottom: calc(100% + 6px);
+      left: 0;
+      min-width: 165px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      padding: 0.35rem;
+      z-index: 30;
+      display: none;
+    }
+    .dl-menu.open { display: block; animation: tgFadeIn 120ms ease; }
+    .dl-menu button, .dl-menu a {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: none;
+      border: none;
+      padding: 0.5rem 0.7rem;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text);
+      border-radius: 6px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .dl-menu button:hover, .dl-menu a:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    .tg-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    .tg-table th {
+      text-align: left;
+      padding: 0.75rem 1rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .tg-table td {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+    }
+    .tg-table tr:last-child td { border-bottom: none; }
+
+    /* Pagination */
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 1.25rem;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    /* Range pills */
+    .range-pills {
+      display: inline-flex;
+      gap: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 10px;
+    }
+    .range-btn {
+      background: transparent;
+      border: none;
+      padding: 0.4rem 0.75rem;
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .range-btn.active {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .mobile-menu-btn { display: none; }
+    .sidebar-backdrop { display: none; }
+
+    @media (max-width: 980px) {
+      .dash-shell { grid-template-columns: 1fr; }
+      .dash-sidebar {
+        position: fixed;
+        left: -270px;
+        top: 0;
+        width: 256px;
+        z-index: 120;
+        transition: left 200ms ease;
+      }
+      .dash-sidebar.open { left: 0; }
+      .sidebar-backdrop.open {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(16, 24, 40, 0.5);
+        z-index: 110;
+      }
+      .mobile-menu-btn { display: inline-flex; }
+      .kpi-grid { grid-template-columns: 1fr 1fr; }
+      .two-col { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+      .dash-content { padding: 1.15rem; }
+      .dash-topbar { padding: 0.85rem 1.15rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="dash-shell">
+    <!-- Sidebar -->
+    <aside class="dash-sidebar" id="dash-sidebar" aria-label="Dashboard navigation">
+      <div class="dash-brand-row">
+        <a href="/" class="tg-brand tg-brand-light">
+          <span class="tg-brand-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="#ffffff"><rect x="3" y="3" width="6" height="6" rx="1.2"/><rect x="15" y="3" width="6" height="6" rx="1.2"/><rect x="3" y="15" width="6" height="6" rx="1.2"/><rect x="14" y="14" width="3" height="3" rx="0.6"/><path d="M20 14v6h-6" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+          </span>
+          <span>Tagify</span>
+        </a>
+      </div>
+
+      <nav class="dash-nav">
+        <button type="button" class="dash-nav-btn active" data-tab="overview">Overview</button>
+        <button type="button" class="dash-nav-btn" data-tab="qrcodes">My QR Codes</button>
+        <button type="button" class="dash-nav-btn" data-tab="create">Create QR</button>
+        <button type="button" class="dash-nav-btn" data-tab="analytics">Scan Analytics</button>
+        <button type="button" class="dash-nav-btn" data-tab="settings">Account Settings</button>
+      </nav>
+
+      <div class="dash-sidebar-foot">
+        <div style="padding:0 0.75rem;font-size:0.78rem;color:#98A2B3;" id="sidebar-user-email">Loading…</div>
+        <button type="button" class="dash-nav-btn dash-logout-btn" id="logout-btn">Logout</button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="dash-main">
+      <header class="dash-topbar">
+        <div style="display:flex;align-items:center;gap:0.75rem;">
+          <button type="button" class="tg-btn tg-btn-outline tg-btn-sm mobile-menu-btn" id="sidebar-toggle-btn" aria-label="Open navigation">Menu</button>
+          <h1 id="topbar-title" style="font-size:1.15rem;font-weight:700;">Overview</h1>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.65rem;">
+          <span style="font-size:0.85rem;color:var(--text-secondary);" id="user-name-display">…</span>
+          <button type="button" class="tg-btn tg-btn-primary tg-btn-sm" data-switch-tab="create">+ New QR</button>
+        </div>
+      </header>
+
+      <main class="dash-content">
+        <!-- 1. OVERVIEW -->
+        <section id="tab-overview" class="dash-panel active">
+          <div id="overview-loading" class="kpi-grid">
+            <div class="tg-card kpi-card"><div class="tg-skeleton" style="height:56px;"></div></div>
+            <div class="tg-card kpi-card"><div class="tg-skeleton" style="height:56px;"></div></div>
+            <div class="tg-card kpi-card"><div class="tg-skeleton" style="height:56px;"></div></div>
+            <div class="tg-card kpi-card"><div class="tg-skeleton" style="height:56px;"></div></div>
+          </div>
+
+          <div id="overview-content" style="display:none;">
+            <div class="kpi-grid" id="overview-kpis"></div>
+
+            <div class="two-col">
+              <div class="tg-card tg-card-pad">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;">
+                  <h2 style="font-size:1rem;">14-Day Scan Activity</h2>
+                  <button type="button" class="tg-btn tg-btn-ghost tg-btn-sm" data-switch-tab="analytics">Full Analytics &rarr;</button>
+                </div>
+                <div class="chart-box" id="overview-trend-chart"></div>
+              </div>
+
+              <div class="tg-card tg-card-pad">
+                <h2 style="font-size:1rem;margin-bottom:1rem;">Device Breakdown</h2>
+                <div id="overview-devices" class="bar-list"></div>
+              </div>
+            </div>
+
+            <div class="tg-card">
+              <div style="padding:1rem 1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+                <h2 style="font-size:1rem;">Recent Scan Activity</h2>
+                <button type="button" class="tg-btn tg-btn-outline tg-btn-sm" data-switch-tab="qrcodes">Manage QR Codes</button>
+              </div>
+              <div class="table-wrap" id="overview-recent"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. MY QR CODES -->
+        <section id="tab-qrcodes" class="dash-panel">
+          <div class="toolbar">
+            <div class="toolbar-controls">
+              <input class="tg-input" type="search" id="qr-search" placeholder="Search by label, owner, or vehicle number…"/>
+              <select class="tg-select" id="qr-filter-status" aria-label="Filter by status">
+                <option value="all">All Statuses</option>
+                <option value="active">Active Only</option>
+                <option value="inactive">Inactive Only</option>
+              </select>
+              <select class="tg-select" id="qr-sort" aria-label="Sort QR codes">
+                <option value="newest">Newest First</option>
+                <option value="oldest">Oldest First</option>
+                <option value="scans">Most Scans</option>
+                <option value="name">Name (A–Z)</option>
+              </select>
+            </div>
+            <div style="display:flex;gap:0.5rem;">
+              <button type="button" class="tg-btn tg-btn-outline" id="claim-qr-btn">Claim Guest QR</button>
+              <button type="button" class="tg-btn tg-btn-primary" data-switch-tab="create">+ Create QR</button>
+            </div>
+          </div>
+
+          <div id="qr-loading" class="qr-grid" style="display:none;">
+            <div class="tg-card tg-card-pad"><div class="tg-skeleton" style="height:140px;"></div></div>
+            <div class="tg-card tg-card-pad"><div class="tg-skeleton" style="height:140px;"></div></div>
+            <div class="tg-card tg-card-pad"><div class="tg-skeleton" style="height:140px;"></div></div>
+          </div>
+
+          <div id="qr-grid" class="qr-grid"></div>
+          <div id="qr-empty" class="tg-card tg-card-pad" style="display:none;text-align:center;padding:3rem 1.5rem;">
+            <h2 style="font-size:1.15rem;margin-bottom:0.4rem;" id="qr-empty-title">No QR codes yet</h2>
+            <p style="color:var(--text-secondary);font-size:0.9rem;margin-bottom:1.25rem;" id="qr-empty-sub">Create your first emergency QR code or claim an existing guest tag.</p>
+            <button type="button" class="tg-btn tg-btn-primary" data-switch-tab="create">Create Your First QR</button>
+          </div>
+          <div class="pagination" id="qr-pagination" style="display:none;"></div>
+        </section>
+
+        <!-- 3. CREATE QR -->
+        <section id="tab-create" class="dash-panel">
+          <div class="tg-card tg-card-pad" style="max-width:680px;">
+            <h2 style="font-size:1.2rem;margin-bottom:0.3rem;">Create Account-Linked QR Tag</h2>
+            <p style="color:var(--text-secondary);font-size:0.88rem;margin-bottom:1.35rem;">Automatically linked to your dashboard for centralized management.</p>
+            <div id="create-alert" class="tg-alert tg-alert-error" role="alert"></div>
+
+            <form id="create-form">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.85rem;">
+                <div class="tg-field">
+                  <label class="tg-label" for="c-name">Owner Name *</label>
+                  <input class="tg-input" type="text" id="c-name" name="name" required maxlength="100" placeholder="Full name"/>
+                </div>
+                <div class="tg-field">
+                  <label class="tg-label" for="c-vehicle">Vehicle / Asset Number</label>
+                  <input class="tg-input" type="text" id="c-vehicle" name="vehicle_number" maxlength="50" placeholder="e.g. MH 02 CD 1234"/>
+                </div>
+              </div>
+
+              <div class="tg-field">
+                <label class="tg-label" for="c-label">QR Category / Label</label>
+                <input class="tg-input" type="text" id="c-label" name="label" maxlength="100" placeholder="e.g. Vehicle, Helmet, Luggage"/>
+              </div>
+
+              <div class="tg-field">
+                <label class="tg-label" for="c-phone1">Primary Contact Number *</label>
+                <input class="tg-input" type="tel" id="c-phone1" name="phone1" required maxlength="20" placeholder="+91 98765 43210"/>
+              </div>
+
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.85rem;">
+                <div class="tg-field">
+                  <label class="tg-label" for="c-phone2">Backup Contact 1</label>
+                  <input class="tg-input" type="tel" id="c-phone2" name="phone2" maxlength="20" placeholder="Optional"/>
+                </div>
+                <div class="tg-field">
+                  <label class="tg-label" for="c-phone3">Backup Contact 2</label>
+                  <input class="tg-input" type="tel" id="c-phone3" name="phone3" maxlength="20" placeholder="Optional"/>
+                </div>
+              </div>
+
+              <div class="tg-field">
+                <label class="tg-label" for="c-email">Alert Email</label>
+                <input class="tg-input" type="email" id="c-email" name="email" maxlength="120" placeholder="you@example.com"/>
+              </div>
+
+              <button type="submit" id="create-btn" class="tg-btn tg-btn-primary tg-btn-lg">Generate QR Code</button>
+            </form>
+
+            <div id="create-result" style="display:none;margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid var(--border);">
+              <div style="display:flex;gap:1.5rem;flex-wrap:wrap;align-items:center;">
+                <img id="created-qr-img" src="" alt="New QR Code" style="width:170px;height:170px;border-radius:12px;border:1px solid var(--border);padding:6px;background:#fff;"/>
+                <div style="flex:1;min-width:240px;">
+                  <span class="tg-badge tg-badge-success" style="margin-bottom:0.5rem;">QR Created &amp; Linked</span>
+                  <div class="tg-field" style="margin-bottom:0.65rem;">
+                    <label class="tg-label">Public URL</label>
+                    <div style="display:flex;gap:0.4rem;">
+                      <input class="tg-input" type="text" id="created-public-url" readonly style="font-size:0.8rem;"/>
+                      <button type="button" class="tg-btn tg-btn-outline tg-btn-sm" data-copy-target="created-public-url">Copy</button>
+                    </div>
+                  </div>
+                  <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                    <button type="button" class="tg-btn tg-btn-primary tg-btn-sm" id="created-dl-png">PNG</button>
+                    <button type="button" class="tg-btn tg-btn-outline tg-btn-sm" id="created-dl-highres">Hi-Res PNG</button>
+                    <button type="button" class="tg-btn tg-btn-outline tg-btn-sm" id="created-dl-svg">SVG</button>
+                    <button type="button" class="tg-btn tg-btn-outline tg-btn-sm" data-switch-tab="qrcodes">View in My QR Codes &rarr;</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. SCAN ANALYTICS -->
+        <section id="tab-analytics" class="dash-panel">
+          <div class="toolbar">
+            <div>
+              <h2 style="font-size:1.15rem;">Real-Time Scan Analytics</h2>
+              <p style="font-size:0.85rem;color:var(--text-secondary);">Live telemetry from all QR codes owned by your account.</p>
+            </div>
+            <div class="range-pills" role="group" aria-label="Date range filter">
+              <button type="button" class="range-btn" data-days="7">7 Days</button>
+              <button type="button" class="range-btn active" data-days="30">30 Days</button>
+              <button type="button" class="range-btn" data-days="90">90 Days</button>
+              <button type="button" class="range-btn" data-days="all">All Time</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid" id="analytics-kpis"></div>
+
+          <div class="two-col">
+            <div class="tg-card tg-card-pad">
+              <h3 style="font-size:1rem;margin-bottom:0.85rem;">Daily Scan Trends</h3>
+              <div class="chart-box" id="analytics-daily-chart"></div>
+            </div>
+            <div class="tg-card tg-card-pad">
+              <h3 style="font-size:1rem;margin-bottom:0.85rem;">Device Categories</h3>
+              <div id="analytics-devices" class="bar-list"></div>
+            </div>
+          </div>
+
+          <div class="tg-card tg-card-pad" style="margin-bottom:1.25rem;">
+            <h3 style="font-size:1rem;margin-bottom:0.85rem;">Monthly Scan Trends (Last 12 Months)</h3>
+            <div class="chart-box" id="analytics-monthly-chart"></div>
+          </div>
+
+          <div class="tg-card">
+            <div style="padding:1rem 1.25rem;border-bottom:1px solid var(--border);"><h3 style="font-size:1rem;">Recent Scans</h3></div>
+            <div class="table-wrap" id="analytics-recent-table"></div>
+          </div>
+        </section>
+
+        <!-- 5. ACCOUNT SETTINGS -->
+        <section id="tab-settings" class="dash-panel">
+          <div style="display:grid;gap:1.25rem;max-width:620px;">
+            <div class="tg-card tg-card-pad">
+              <h2 style="font-size:1.1rem;margin-bottom:1rem;">Account Information</h2>
+              <form id="profile-form">
+                <div class="tg-field">
+                  <label class="tg-label" for="s-name">Full Name</label>
+                  <input class="tg-input" type="text" id="s-name" maxlength="100"/>
+                </div>
+                <div class="tg-field">
+                  <label class="tg-label" for="s-email">Email Address</label>
+                  <input class="tg-input" type="email" id="s-email" maxlength="120"/>
+                </div>
+                <button type="submit" class="tg-btn tg-btn-primary btn-sm">Save Profile</button>
+              </form>
+            </div>
+
+            <div class="tg-card tg-card-pad">
+              <h2 style="font-size:1.1rem;margin-bottom:1rem;">Change Password</h2>
+              <form id="password-form">
+                <div class="tg-field">
+                  <label class="tg-label" for="s-cur-pwd">Current Password</label>
+                  <input class="tg-input" type="password" id="s-cur-pwd" required/>
+                </div>
+                <div class="tg-field">
+                  <label class="tg-label" for="s-new-pwd">New Password</label>
+                  <input class="tg-input" type="password" id="s-new-pwd" required minlength="8" placeholder="At least 8 characters"/>
+                </div>
+                <button type="submit" class="tg-btn tg-btn-primary">Update Password</button>
+              </form>
+            </div>
+
+            <div class="tg-card tg-card-pad" style="border-color:rgba(248,113,113,0.32);background:rgba(239,68,68,0.07);">
+              <h2 style="font-size:1.1rem;color:var(--error);margin-bottom:0.35rem;">Delete Account</h2>
+              <p style="font-size:0.86rem;color:var(--text-secondary);margin-bottom:1rem;">Permanently delete your account. You can choose whether to delete or keep your QR tags active as guest tags.</p>
+              <button type="button" class="tg-btn tg-btn-danger" id="delete-account-open">Delete Account</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Edit QR Modal -->
+  <div class="tg-modal-backdrop" id="edit-modal" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="tg-modal">
+      <div class="tg-modal-header">
+        <h3 class="tg-modal-title">Edit QR Profile</h3>
+        <button type="button" class="tg-modal-close" data-close-modal="edit-modal">&times;</button>
+      </div>
+      <div id="edit-alert" class="tg-alert tg-alert-error"></div>
+      <form id="edit-form">
+        <input type="hidden" id="e-id"/>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+          <div class="tg-field"><label class="tg-label" for="e-name">Owner Name *</label><input class="tg-input" id="e-name" required maxlength="100"/></div>
+          <div class="tg-field"><label class="tg-label" for="e-vehicle">Vehicle Number</label><input class="tg-input" id="e-vehicle" maxlength="50"/></div>
+        </div>
+        <div class="tg-field"><label class="tg-label" for="e-phone1">Primary Phone *</label><input class="tg-input" type="tel" id="e-phone1" required maxlength="20"/></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+          <div class="tg-field"><label class="tg-label" for="e-phone2">Backup 1</label><input class="tg-input" type="tel" id="e-phone2" maxlength="20"/></div>
+          <div class="tg-field"><label class="tg-label" for="e-phone3">Backup 2</label><input class="tg-input" type="tel" id="e-phone3" maxlength="20"/></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+          <div class="tg-field"><label class="tg-label" for="e-label">Category / Label</label><input class="tg-input" id="e-label" maxlength="100"/></div>
+          <div class="tg-field"><label class="tg-label" for="e-email">Alert Email</label><input class="tg-input" type="email" id="e-email" maxlength="120"/></div>
+        </div>
+        <div class="tg-modal-actions">
+          <button type="button" class="tg-btn tg-btn-outline" data-close-modal="edit-modal">Cancel</button>
+          <button type="submit" id="e-save-btn" class="tg-btn tg-btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete QR Confirmation Modal -->
+  <div class="tg-modal-backdrop" id="delete-qr-modal" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="tg-modal">
+      <div class="tg-modal-header">
+        <h3 class="tg-modal-title" style="color:var(--error);">Delete QR Code</h3>
+        <button type="button" class="tg-modal-close" data-close-modal="delete-qr-modal">&times;</button>
+      </div>
+      <p style="font-size:0.9rem;color:var(--text-secondary);">Are you sure you want to permanently delete <strong id="del-qr-name">this QR</strong>? This cannot be undone.</p>
+      <div class="tg-modal-actions">
+        <button type="button" class="tg-btn tg-btn-outline" data-close-modal="delete-qr-modal">Cancel</button>
+        <button type="button" id="del-qr-confirm" class="tg-btn tg-btn-danger">Delete QR</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Claim Guest QR Modal -->
+  <div class="tg-modal-backdrop" id="claim-modal" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="tg-modal">
+      <div class="tg-modal-header">
+        <h3 class="tg-modal-title">Claim a Guest QR Code</h3>
+        <button type="button" class="tg-modal-close" data-close-modal="claim-modal">&times;</button>
+      </div>
+      <div id="claim-alert" class="tg-alert tg-alert-error"></div>
+      <p style="font-size:0.88rem;color:var(--text-secondary);margin-bottom:1rem;">Paste your private management URL or offline recovery code to link a guest QR to your dashboard.</p>
+      <div class="tg-field">
+        <label class="tg-label" for="claim-credential">Management Link or Recovery Code</label>
+        <input class="tg-input" type="text" id="claim-credential" placeholder="https://…/manage/… or TAG-XXXX-XXXX"/>
+      </div>
+      <div class="tg-modal-actions">
+        <button type="button" class="tg-btn tg-btn-outline" data-close-modal="claim-modal">Cancel</button>
+        <button type="button" id="claim-submit-btn" class="tg-btn tg-btn-primary">Claim QR</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Account Modal -->
+  <div class="tg-modal-backdrop" id="delete-account-modal" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="tg-modal">
+      <div class="tg-modal-header">
+        <h3 class="tg-modal-title" style="color:var(--error);">Delete Account</h3>
+        <button type="button" class="tg-modal-close" data-close-modal="delete-account-modal">&times;</button>
+      </div>
+      <div id="del-acc-alert" class="tg-alert tg-alert-error"></div>
+      <div class="tg-field">
+        <label class="tg-label" for="del-qr-action">What should happen to your QR codes?</label>
+        <select class="tg-select" id="del-qr-action">
+          <option value="delete">Delete all my QR codes permanently</option>
+          <option value="transfer_to_guest">Keep QR codes active as guest tags</option>
+        </select>
+      </div>
+      <div class="tg-field">
+        <label class="tg-label" for="del-acc-pwd">Confirm Password</label>
+        <input class="tg-input" type="password" id="del-acc-pwd" placeholder="Enter your current password"/>
+      </div>
+      <div class="tg-modal-actions">
+        <button type="button" class="tg-btn tg-btn-outline" data-close-modal="delete-account-modal">Cancel</button>
+        <button type="button" id="del-acc-confirm" class="tg-btn tg-btn-danger">Delete Account Forever</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/tagify-ui.js"></script>
+  <script src="/js/dashboard.js"></script>
+</body>
+</html>

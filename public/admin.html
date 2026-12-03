@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Administrator Portal — Tagify</title>
+  <link rel="icon" type="image/svg+xml" href="/images/tagify-logo.svg"/>
+  <link rel="stylesheet" href="/css/tagify.css"/>
+  <style>
+    .adm-login-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background: var(--navy);
+    }
+    .adm-header {
+      background: var(--navy);
+      color: #FFFFFF;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 0 1.5rem;
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 60;
+    }
+    .adm-tabs {
+      display: flex;
+      gap: 0.25rem;
+      flex-wrap: wrap;
+    }
+    .adm-tab {
+      background: transparent;
+      border: none;
+      color: #CBD5E1;
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      padding: 0.5rem 0.85rem;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .adm-tab:hover { background: rgba(255,255,255,0.08); color: #FFFFFF; }
+    .adm-tab.active { background: var(--accent); color: #FFFFFF; }
+    .adm-main { max-width: 1180px; margin: 0 auto; padding: 1.75rem 1.25rem 3rem; }
+    .adm-panel { display: none; }
+    .adm-panel.active { display: block; }
+    .adm-kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .adm-kpi { padding: 1.15rem; }
+    .adm-kpi-num { font-family: var(--font-display); font-size: 1.7rem; font-weight: 800; color: #FFFFFF; }
+    .adm-kpi-lbl { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary); font-weight: 700; margin-top: 0.25rem; }
+    .adm-table-wrap { overflow-x: auto; }
+    .adm-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    .adm-table th { text-align: left; padding: 0.75rem 0.9rem; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary); background: var(--bg); border-bottom: 1px solid var(--border); }
+    .adm-table td { padding: 0.75rem 0.9rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    .log-row { display: flex; gap: 0.85rem; align-items: flex-start; padding: 0.75rem 0; border-bottom: 1px solid var(--border); font-size: 0.85rem; }
+    .log-row:last-child { border-bottom: none; }
+  </style>
+</head>
+<body>
+  <!-- Login Screen -->
+  <div id="login-section" class="adm-login-wrap" style="display:none;">
+    <div class="tg-card tg-card-pad" style="width:100%;max-width:410px;padding:2rem;">
+      <div style="margin-bottom:1.25rem;">
+        <span class="tg-badge tg-badge-blue" style="margin-bottom:0.6rem;">Administrator Access</span>
+        <h1 style="font-size:1.5rem;">Tagify Admin Portal</h1>
+        <p style="font-size:0.88rem;color:var(--text-secondary);">Restricted to authorized platform administrators.</p>
+      </div>
+      <div id="adm-login-alert" class="tg-alert tg-alert-error" role="alert"></div>
+      <form id="admin-login-form">
+        <div class="tg-field">
+          <label class="tg-label" for="admin-user">Username</label>
+          <input class="tg-input" type="text" id="admin-user" required autocomplete="username"/>
+        </div>
+        <div class="tg-field">
+          <label class="tg-label" for="admin-pass">Password</label>
+          <input class="tg-input" type="password" id="admin-pass" required autocomplete="current-password"/>
+        </div>
+        <button type="submit" id="btn-login-submit" class="tg-btn tg-btn-primary tg-btn-lg tg-btn-block">Sign In to Admin</button>
+      </form>
+      <div style="text-align:center;margin-top:1.15rem;font-size:0.85rem;">
+        <a href="/" style="color:var(--text-secondary);text-decoration:none;">&larr; Return to Tagify</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Dashboard -->
+  <div id="admin-dashboard" style="display:none;">
+    <header class="adm-header">
+      <a href="/" class="tg-brand tg-brand-light">
+        <span class="tg-brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#ffffff"><rect x="3" y="3" width="6" height="6" rx="1.2"/><rect x="15" y="3" width="6" height="6" rx="1.2"/><rect x="3" y="15" width="6" height="6" rx="1.2"/></svg>
+        </span>
+        <span>Tagify Admin</span>
+      </a>
+
+      <div class="adm-tabs" role="tablist">
+        <button type="button" class="adm-tab active" data-adm-tab="overview">Overview</button>
+        <button type="button" class="adm-tab" data-adm-tab="profiles">QR Profiles</button>
+        <button type="button" class="adm-tab" data-adm-tab="reports">Abuse Reports</button>
+        <button type="button" class="adm-tab" data-adm-tab="logs">System Logs</button>
+        <button type="button" class="adm-tab" data-adm-tab="customers">Customers</button>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:0.65rem;">
+        <span id="admin-name" class="tg-badge" style="background:rgba(255,255,255,0.12);color:#fff;">admin</span>
+        <button type="button" id="btn-logout" class="tg-btn tg-btn-sm tg-btn-danger">Logout</button>
+      </div>
+    </header>
+
+    <main class="adm-main">
+      <!-- Overview -->
+      <section id="tab-overview" class="adm-panel active">
+        <div class="adm-kpis">
+          <div class="tg-card adm-kpi"><div id="st-total" class="adm-kpi-num">0</div><div class="adm-kpi-lbl">Total QR Tags</div></div>
+          <div class="tg-card adm-kpi"><div id="st-active" class="adm-kpi-num" style="color:var(--success);">0</div><div class="adm-kpi-lbl">Active Tags</div></div>
+          <div class="tg-card adm-kpi"><div id="st-inactive" class="adm-kpi-num" style="color:var(--warning);">0</div><div class="adm-kpi-lbl">Inactive Tags</div></div>
+          <div class="tg-card adm-kpi"><div id="st-customers" class="adm-kpi-num" style="color:var(--highlight);">0</div><div class="adm-kpi-lbl">Customers</div></div>
+          <div class="tg-card adm-kpi"><div id="st-scans" class="adm-kpi-num">0</div><div class="adm-kpi-lbl">Total Scans</div></div>
+          <div class="tg-card adm-kpi"><div id="st-today" class="adm-kpi-num">0</div><div class="adm-kpi-lbl">Scans Today</div></div>
+          <div class="tg-card adm-kpi"><div id="st-reports" class="adm-kpi-num" style="color:var(--error);">0</div><div class="adm-kpi-lbl">Pending Reports</div></div>
+        </div>
+        <div class="tg-card tg-card-pad">
+          <h2 style="font-size:1.05rem;margin-bottom:0.85rem;">Global Device Breakdown</h2>
+          <div id="device-bars" style="color:var(--text-secondary);font-size:0.9rem;">Loading…</div>
+        </div>
+      </section>
+
+      <!-- Profiles -->
+      <section id="tab-profiles" class="adm-panel">
+        <div class="tg-card tg-card-pad">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;margin-bottom:1rem;">
+            <h2 style="font-size:1.1rem;">Emergency QR Profiles</h2>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+              <input class="tg-input" type="text" id="prof-search" placeholder="Search name, vehicle, token…" style="width:220px;"/>
+              <select class="tg-select" id="prof-status-filter" style="width:auto;">
+                <option value="">All Statuses</option>
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+                <option value="deleted">Deleted</option>
+              </select>
+              <button type="button" id="btn-search-prof" class="tg-btn tg-btn-primary tg-btn-sm">Search</button>
+            </div>
+          </div>
+          <div class="adm-table-wrap">
+            <table class="adm-table">
+              <thead><tr><th>Token</th><th>Owner</th><th>Vehicle / Label</th><th>Status</th><th>Scans</th><th>Created</th><th>Actions</th></tr></thead>
+              <tbody id="profiles-tbody"><tr><td colspan="7" style="text-align:center;color:var(--text-secondary);">Loading…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Reports -->
+      <section id="tab-reports" class="adm-panel">
+        <div class="tg-card tg-card-pad">
+          <h2 style="font-size:1.1rem;margin-bottom:1rem;">Misuse &amp; Abuse Reports</h2>
+          <div class="adm-table-wrap">
+            <table class="adm-table">
+              <thead><tr><th>ID</th><th>QR Token</th><th>Reason</th><th>Details</th><th>Report</th><th>Tag</th><th>Actions</th></tr></thead>
+              <tbody id="reports-tbody"><tr><td colspan="7" style="text-align:center;color:var(--text-secondary);">Loading…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Logs -->
+      <section id="tab-logs" class="adm-panel">
+        <div class="tg-card tg-card-pad">
+          <h2 style="font-size:1.1rem;margin-bottom:1rem;">Platform Logs &amp; Audit Trail</h2>
+          <div id="logs-container" style="color:var(--text-secondary);">Loading…</div>
+        </div>
+      </section>
+
+      <!-- Customers -->
+      <section id="tab-customers" class="adm-panel">
+        <div class="tg-card tg-card-pad">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;margin-bottom:1rem;">
+            <h2 style="font-size:1.1rem;">Registered Customers</h2>
+            <input class="tg-input" type="search" id="customer-search" placeholder="Search by name or email…" style="width:250px;"/>
+          </div>
+          <div class="adm-table-wrap">
+            <table class="adm-table">
+              <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Verified</th><th>QR Codes</th><th>Joined</th></tr></thead>
+              <tbody id="customers-tbody"><tr><td colspan="6" style="text-align:center;color:var(--text-secondary);">Loading…</td></tr></tbody>
+            </table>
+          </div>
+          <div id="customers-pagination" style="margin-top:0.75rem;font-size:0.82rem;color:var(--text-secondary);"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/js/tagify-ui.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      var adminToken = localStorage.getItem('tagify_admin_token') || null;
+
+      function getHeaders() {
+        var h = { 'Content-Type': 'application/json' };
+        if (adminToken) h['Authorization'] = 'Bearer ' + adminToken;
+        return h;
+      }
+
+      function badgeFor(status) {
+        if (status === 'active' || status === 'reviewed' || status === 'actioned') return 'tg-badge-success';
+        if (status === 'inactive' || status === 'pending') return 'tg-badge-warning';
+        return 'tg-badge-error';
+      }
+
+      function switchTab(tabId) {
+        document.querySelectorAll('.adm-tab').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-adm-tab') === tabId);
+        });
+        document.querySelectorAll('.adm-panel').forEach(function (p) {
+          p.classList.toggle('active', p.id === 'tab-' + tabId);
+        });
+        if (tabId === 'overview') loadOverview();
+        if (tabId === 'profiles') loadProfiles();
+        if (tabId === 'reports') loadReports();
+        if (tabId === 'logs') loadLogs();
+        if (tabId === 'customers') loadCustomers();
+      }
+
+      async function checkAuth() {
+        try {
+          var res = await fetch('/api/admin/me', { headers: getHeaders(), credentials: 'include' });
+          if (!res.ok) throw new Error();
+          var json = await res.json();
+          document.getElementById('admin-name').textContent = json.data.admin.username;
+          document.getElementById('login-section').style.display = 'none';
+          document.getElementById('admin-dashboard').style.display = 'block';
+          loadOverview();
+        } catch (e) {
+          document.getElementById('admin-dashboard').style.display = 'none';
+          document.getElementById('login-section').style.display = 'flex';
+        }
+      }
+
+      async function loadOverview() {
+        var res = await fetch('/api/admin/stats', { headers: getHeaders(), credentials: 'include' });
+        if (!res.ok) return;
+        var d = (await res.json()).data;
+        document.getElementById('st-total').textContent = d.tags.total;
+        document.getElementById('st-active').textContent = d.tags.active;
+        document.getElementById('st-inactive').textContent = d.tags.inactive;
+        document.getElementById('st-customers').textContent = (d.customers && d.customers.total) || 0;
+        document.getElementById('st-scans').textContent = d.scans.total;
+        document.getElementById('st-today').textContent = d.scans.today;
+        document.getElementById('st-reports').textContent = d.pending_reports;
+
+        var bars = document.getElementById('device-bars');
+        var list = d.scans.device_breakdown || [];
+        bars.innerHTML = list.length
+          ? list.map(function (dev) {
+              return '<div style="display:flex;justify-content:space-between;padding:0.55rem 0;border-bottom:1px solid var(--border);"><span>' +
+                window.TagifyUI.escHtml(dev.device_category) + '</span><strong>' + dev.count + ' scans</strong></div>';
+            }).join('')
+          : 'No scan device data recorded yet.';
+      }
+
+      async function loadProfiles() {
+        var s = document.getElementById('prof-search').value.trim();
+        var st = document.getElementById('prof-status-filter').value;
+        var res = await fetch('/api/admin/profiles?search=' + encodeURIComponent(s) + '&status=' + encodeURIComponent(st), {
+          headers: getHeaders(), credentials: 'include'
+        });
+        var json = await res.json();
+        var tbody = document.getElementById('profiles-tbody');
+        var rows = (json.data && json.data.profiles) || [];
+        if (!res.ok || !rows.length) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-secondary);">No QR tags found.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = rows.map(function (p) {
+          var toggleBtn = p.status === 'active'
+            ? '<button type="button" class="tg-btn tg-btn-outline tg-btn-sm" data-prof-action="inactive" data-id="' + p.id + '">Deactivate</button>'
+            : '<button type="button" class="tg-btn tg-btn-outline tg-btn-sm" data-prof-action="active" data-id="' + p.id + '">Activate</button>';
+          return '<tr>' +
+            '<td style="font-family:monospace;color:var(--accent);">' + window.TagifyUI.escHtml(p.token.slice(0, 12)) + '…</td>' +
+            '<td>' + window.TagifyUI.escHtml(p.name) + '</td>' +
+            '<td>' + window.TagifyUI.escHtml(p.vehicle_number || p.label || '—') + '</td>' +
+            '<td><span class="tg-badge ' + badgeFor(p.status) + '">' + window.TagifyUI.escHtml(p.status) + '</span></td>' +
+            '<td>' + p.scan_count + '</td>' +
+            '<td>' + window.TagifyUI.fmtDate(p.created_at) + '</td>' +
+            '<td style="display:flex;gap:0.4rem;">' + toggleBtn +
+              '<button type="button" class="tg-btn tg-btn-danger-outline tg-btn-sm" data-prof-action="deleted" data-id="' + p.id + '">Delete</button>' +
+            '</td></tr>';
+        }).join('');
+      }
+
+      async function loadReports() {
+        var res = await fetch('/api/admin/reports', { headers: getHeaders(), credentials: 'include' });
+        var json = await res.json();
+        var tbody = document.getElementById('reports-tbody');
+        var rows = (json.data && json.data.reports) || [];
+        if (!res.ok || !rows.length) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-secondary);">No abuse reports submitted.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = rows.map(function (r) {
+          var acts = r.status === 'pending'
+            ? '<button type="button" class="tg-btn tg-btn-outline tg-btn-sm" data-rep-action="reviewed" data-id="' + r.id + '">Mark Reviewed</button> ' +
+              '<button type="button" class="tg-btn tg-btn-danger-outline tg-btn-sm" data-rep-action="actioned" data-id="' + r.id + '">Actioned</button>'
+            : '<span style="color:var(--text-secondary);font-size:0.8rem;">Resolved</span>';
+          return '<tr><td>#' + r.id + '</td><td style="font-family:monospace;color:var(--accent);">' + window.TagifyUI.escHtml(r.qr_token.slice(0, 10)) + '…</td>' +
+            '<td><strong>' + window.TagifyUI.escHtml(r.reason) + '</strong></td>' +
+            '<td>' + window.TagifyUI.escHtml(r.details || '—') + '</td>' +
+            '<td><span class="tg-badge ' + badgeFor(r.status) + '">' + window.TagifyUI.escHtml(r.status) + '</span></td>' +
+            '<td><span class="tg-badge ' + badgeFor(r.qr_status) + '">' + window.TagifyUI.escHtml(r.qr_status || 'deleted') + '</span></td>' +
+            '<td>' + acts + '</td></tr>';
+        }).join('');
+      }
+
+      async function loadLogs() {
+        var res = await fetch('/api/admin/logs?limit=40', { headers: getHeaders(), credentials: 'include' });
+        var json = await res.json();
+        var box = document.getElementById('logs-container');
+        var rows = json.data || [];
+        if (!res.ok || !rows.length) { box.textContent = 'No platform logs recorded.'; return; }
+        box.innerHTML = rows.map(function (l) {
+          var cls = l.level === 'error' ? 'tg-badge-error' : l.level === 'warn' ? 'tg-badge-warning' : 'tg-badge-blue';
+          return '<div class="log-row"><span class="tg-badge ' + cls + '">' + window.TagifyUI.escHtml(l.level) + '</span>' +
+            '<div style="flex:1;"><div><strong>' + window.TagifyUI.escHtml(l.message) + '</strong></div>' +
+            (l.context ? '<div style="font-family:monospace;font-size:0.76rem;color:var(--text-secondary);">' + window.TagifyUI.escHtml(l.context) + '</div>' : '') +
+            '</div><span style="font-size:0.78rem;color:var(--text-secondary);white-space:nowrap;">' + window.TagifyUI.fmtTime(l.created_at) + '</span></div>';
+        }).join('');
+      }
+
+      async function loadCustomers() {
+        var search = (document.getElementById('customer-search').value || '').trim();
+        var tbody = document.getElementById('customers-tbody');
+        var res = await fetch('/api/admin/customers?search=' + encodeURIComponent(search) + '&limit=50', {
+          headers: getHeaders(), credentials: 'include'
+        });
+        var json = await res.json();
+        var rows = (json.data && json.data.customers) || [];
+        if (!res.ok || !rows.length) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-secondary);">No customers found.</td></tr>';
+          document.getElementById('customers-pagination').textContent = '';
+          return;
+        }
+        tbody.innerHTML = rows.map(function (c) {
+          return '<tr><td>' + c.id + '</td><td>' + window.TagifyUI.escHtml(c.name || '—') + '</td><td>' + window.TagifyUI.escHtml(c.email) + '</td>' +
+            '<td>' + (c.is_verified ? '<span class="tg-badge tg-badge-success">Verified</span>' : '<span class="tg-badge tg-badge-neutral">Pending</span>') + '</td>' +
+            '<td>' + (c.qr_count || 0) + '</td><td>' + window.TagifyUI.fmtDate(c.created_at) + '</td></tr>';
+        }).join('');
+        document.getElementById('customers-pagination').textContent = 'Showing ' + rows.length + ' customer(s)';
+      }
+
+      document.addEventListener('click', async function (e) {
+        var tab = e.target.closest('[data-adm-tab]');
+        if (tab) { switchTab(tab.getAttribute('data-adm-tab')); return; }
+
+        var profBtn = e.target.closest('[data-prof-action]');
+        if (profBtn) {
+          var id = profBtn.getAttribute('data-id');
+          var st = profBtn.getAttribute('data-prof-action');
+          var res = await fetch('/api/admin/profiles/' + id + '/status', {
+            method: 'PATCH', headers: getHeaders(), credentials: 'include', body: JSON.stringify({ status: st })
+          });
+          if (res.ok) { window.TagifyUI.toast('Profile status updated to ' + st, 'success'); loadProfiles(); }
+          else window.TagifyUI.toast('Action failed', 'error');
+          return;
+        }
+
+        var repBtn = e.target.closest('[data-rep-action]');
+        if (repBtn) {
+          var rid = repBtn.getAttribute('data-id');
+          var rst = repBtn.getAttribute('data-rep-action');
+          var rres = await fetch('/api/admin/reports/' + rid, {
+            method: 'PATCH', headers: getHeaders(), credentials: 'include', body: JSON.stringify({ status: rst })
+          });
+          if (rres.ok) { window.TagifyUI.toast('Report marked ' + rst, 'success'); loadReports(); }
+        }
+      });
+
+      document.getElementById('admin-login-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var alertBox = document.getElementById('adm-login-alert');
+        var btn = document.getElementById('btn-login-submit');
+        alertBox.classList.remove('show');
+        btn.disabled = true; btn.textContent = 'Signing in…';
+        try {
+          var res = await fetch('/api/admin/login', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
+            body: JSON.stringify({ username: document.getElementById('admin-user').value.trim(), password: document.getElementById('admin-pass').value })
+          });
+          var json = await res.json();
+          if (!res.ok) throw new Error(json.error || 'Authentication failed');
+          adminToken = json.data.token;
+          localStorage.setItem('tagify_admin_token', adminToken);
+          checkAuth();
+        } catch (err) {
+          alertBox.textContent = err.message;
+          alertBox.classList.add('show');
+        } finally { btn.disabled = false; btn.textContent = 'Sign In to Admin'; }
+      });
+
+      document.getElementById('btn-logout').addEventListener('click', async function () {
+        await fetch('/api/admin/logout', { method: 'POST', headers: getHeaders(), credentials: 'include' });
+        localStorage.removeItem('tagify_admin_token');
+        adminToken = null;
+        checkAuth();
+      });
+
+      document.getElementById('btn-search-prof').addEventListener('click', loadProfiles);
+      document.getElementById('customer-search').addEventListener('input', loadCustomers);
+      checkAuth();
+    })();
+  </script>
+</body>
+</html>
