@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Recover Guest Tag — Tagify</title>
+  <link rel="icon" type="image/svg+xml" href="/images/tagify-logo.svg"/>
+  <link rel="stylesheet" href="/css/tagify.css"/>
+  <style>
+    .rec-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      background: var(--surface-muted);
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 1.25rem;
+    }
+    .rec-tab {
+      border: none;
+      background: transparent;
+      padding: 0.55rem;
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .rec-tab.active {
+      background: var(--surface);
+      color: var(--navy);
+      box-shadow: var(--shadow-xs);
+    }
+  </style>
+</head>
+<body style="min-height:100vh;display:flex;flex-direction:column;">
+  <header class="tg-nav">
+    <nav class="tg-nav-inner">
+      <a href="/" class="tg-brand">
+        <span class="tg-brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#ffffff"><rect x="3" y="3" width="6" height="6" rx="1.2"/><rect x="15" y="3" width="6" height="6" rx="1.2"/><rect x="3" y="15" width="6" height="6" rx="1.2"/></svg>
+        </span>
+        <span>Tagify</span>
+      </a>
+      <div class="tg-nav-actions">
+        <a href="/generate" class="tg-btn tg-btn-primary tg-btn-sm">Generate QR</a>
+      </div>
+    </nav>
+  </header>
+
+  <main style="flex:1;display:flex;align-items:center;justify-content:center;padding:2rem 1.25rem;">
+    <div class="tg-card tg-card-pad" style="width:100%;max-width:460px;padding:2rem;">
+      <h1 style="font-size:1.5rem;margin-bottom:0.35rem;">Recover Private Management Access</h1>
+      <p style="color:var(--text-secondary);font-size:0.9rem;margin-bottom:1.35rem;">
+        Lost your guest management URL? Use your offline recovery code or registered alert email.
+      </p>
+
+      <div class="rec-tabs" role="tablist">
+        <button type="button" class="rec-tab active" data-rec-tab="code" role="tab" aria-selected="true">Recovery Code</button>
+        <button type="button" class="rec-tab" data-rec-tab="email" role="tab" aria-selected="false">Alert Email</button>
+      </div>
+
+      <form id="code-form">
+        <div class="tg-field">
+          <label class="tg-label" for="recovery-code-input">Offline Recovery Code</label>
+          <input class="tg-input" type="text" id="recovery-code-input" required placeholder="e.g. TAG-4A2B-9C1D"/>
+        </div>
+        <button type="submit" id="btn-submit-code" class="tg-btn tg-btn-primary tg-btn-lg tg-btn-block">Recover Management Link</button>
+      </form>
+
+      <form id="email-form" style="display:none;">
+        <div class="tg-field">
+          <label class="tg-label" for="recovery-email-input">Registered Alert Email</label>
+          <input class="tg-input" type="email" id="recovery-email-input" required placeholder="you@example.com"/>
+        </div>
+        <button type="submit" id="btn-submit-email" class="tg-btn tg-btn-primary tg-btn-lg tg-btn-block">Email Management Link</button>
+      </form>
+
+      <div id="recovery-result" class="tg-alert" style="margin-top:1.25rem;flex-direction:column;gap:0.65rem;">
+        <strong id="res-heading"></strong>
+        <span id="res-msg"></span>
+        <a id="btn-go-manage" href="#" class="tg-btn tg-btn-success tg-btn-sm" style="display:none;">Open Management Page &rarr;</a>
+      </div>
+
+      <div style="text-align:center;margin-top:1.35rem;font-size:0.875rem;">
+        <a href="/" style="color:var(--text-secondary);text-decoration:none;">&larr; Return to Home</a>
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/tagify-ui.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      var tabs = document.querySelectorAll('.rec-tab');
+      var codeForm = document.getElementById('code-form');
+      var emailForm = document.getElementById('email-form');
+      var resBox = document.getElementById('recovery-result');
+
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          tabs.forEach(function (t) { t.classList.remove('active'); t.setAttribute('aria-selected', 'false'); });
+          tab.classList.add('active');
+          tab.setAttribute('aria-selected', 'true');
+          resBox.classList.remove('show');
+          var isCode = tab.getAttribute('data-rec-tab') === 'code';
+          codeForm.style.display = isCode ? 'block' : 'none';
+          emailForm.style.display = isCode ? 'none' : 'block';
+        });
+      });
+
+      codeForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var btn = document.getElementById('btn-submit-code');
+        btn.disabled = true; btn.textContent = 'Verifying…';
+        try {
+          var res = await fetch('/api/recover/code', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ recovery_code: document.getElementById('recovery-code-input').value.trim() })
+          });
+          var json = await res.json();
+          if (res.ok) {
+            resBox.className = 'tg-alert tg-alert-success show';
+            document.getElementById('res-heading').textContent = 'Access Recovered';
+            document.getElementById('res-msg').textContent = 'A fresh private management link has been issued.';
+            var link = document.getElementById('btn-go-manage');
+            link.href = json.data.manageUrl;
+            link.style.display = 'inline-flex';
+          } else {
+            resBox.className = 'tg-alert tg-alert-error show';
+            document.getElementById('res-heading').textContent = 'Recovery Failed';
+            document.getElementById('res-msg').textContent = json.error || 'Invalid recovery code.';
+            document.getElementById('btn-go-manage').style.display = 'none';
+          }
+        } catch (err) {
+          window.TagifyUI.toast('Network error', 'error');
+        } finally {
+          btn.disabled = false; btn.textContent = 'Recover Management Link';
+        }
+      });
+
+      emailForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var btn = document.getElementById('btn-submit-email');
+        btn.disabled = true; btn.textContent = 'Sending…';
+        try {
+          var res = await fetch('/api/recover/email', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: document.getElementById('recovery-email-input').value.trim() })
+          });
+          var json = await res.json();
+          resBox.className = 'tg-alert tg-alert-info show';
+          document.getElementById('res-heading').textContent = 'Check Your Inbox';
+          document.getElementById('res-msg').textContent = (json.data && json.data.message) || 'If an email matches, recovery links were sent.';
+          document.getElementById('btn-go-manage').style.display = 'none';
+        } catch (err) {
+          window.TagifyUI.toast('Network error', 'error');
+        } finally {
+          btn.disabled = false; btn.textContent = 'Email Management Link';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
