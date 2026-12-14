@@ -15,4 +15,4 @@ Disallow: /reset-password
 Disallow: /print
 Disallow: /u/
 
-Sitemap: https://tagify.website/sitemap-v2.xml
+Sitemap: https://www.tagify.website/sitemap-v2ss.xml
