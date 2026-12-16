@@ -1,0 +1,18 @@
+User-agent: *
+Allow: /
+
+Disallow: /api/
+Disallow: /admin
+Disallow: /admin/
+Disallow: /dashboard
+Disallow: /dashboard/
+Disallow: /manage
+Disallow: /manage/
+Disallow: /recover
+Disallow: /login
+Disallow: /register
+Disallow: /reset-password
+Disallow: /print
+Disallow: /u/
+
+Sitemap: https://tagify.website/sitemap.xml
